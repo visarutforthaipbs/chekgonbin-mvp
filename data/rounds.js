@@ -1410,6 +1410,71 @@ export const ROUNDS = [
     feeBan: FEE_BAN,
     source: { url: doe(152500), page: 1 },
   },
+  {
+    permit: "168/2569",
+    slug: "168-2569",
+    country: "IL",
+    channel: "private",
+    industry: "การค้าและบริการ",
+    employer: "Taaman Food Marketing Ltd.",
+    employerPlace: "9 Atsmona St. Ma'ale Adummim",
+    agency: {
+      name: "เอส 1968",
+      license: "ต.1250/2565",
+      search: "เอส1968",
+      phones: [],
+    },
+    positions: [
+      {
+        title: "คนงานทั่วไป",
+        count: 20,
+      },
+    ],
+    total: 20,
+    sex: "any",
+    sexQuote: "คนงานทั่วไป (ชาย-หญิง)",
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "คนงานทั่วไป",
+        main: "6,443.85 เชคเกล/เดือน",
+        baht: "ประมาณ 68,240.37 บาท/เดือน",
+        note: "ตัวเลขเงินบาทตามที่ใบนี้แปลงไว้",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "deduct",
+        quote: "นายจ้างจัดหาที่พักให้โดยหักจากค่าจ้าง ได้ตามกฎหมายแรงงานอิสราเอลกำหนด",
+        ref: "เงื่อนไขข้อ 3",
+      },
+      {
+        item: "อาหาร",
+        who: "worker",
+        quote: "ค่าอาหารลูกจ้างเป็นคนรับผิดชอบ",
+        ref: "เงื่อนไขข้อ 4",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "worker",
+        quote: "ค่าบัตรโดยสารเครื่องบินไป-กลับลูกจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 5",
+      },
+    ],
+    terms: [
+      "ระยะเวลาการจ้างงาน 5 ปี กับอีก 3 เดือน",
+      "ทำงานวันละ 8 ชั่วโมง สัปดาห์ละ 6 วัน ทำงานปกติ 182 ชั่วโมงต่อเดือน ค่าล่วงเวลาตามความจำเป็น",
+      "เงื่อนไขอื่นๆเป็นไปตามกฎหมายแรงงานอิสราเอล",
+    ],
+    windowStart: "2026-11-24",
+    windowEnd: "2027-01-22",
+    issued: "2026-11-24",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 1 ธ.ค. 2569; ผ่าน 28 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(152502), page: 1 },
+  },
 ];
 
 // What each `who` value means, worded for workers. Never say "ฟรี".
