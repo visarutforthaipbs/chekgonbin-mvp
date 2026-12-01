@@ -1535,6 +1535,71 @@ export const ROUNDS = [
     feeBan: FEE_BAN,
     source: { url: doe(152504), page: 1 },
   },
+  {
+    permit: "173/2569",
+    slug: "173-2569",
+    country: "MY",
+    channel: "private",
+    industry: "การบริการ",
+    employer: "THAI ODYSSEY GROUP SDN. BHD.",
+    employerPlace: "UNIT 801, LEVEL 8, TROPICANA GARDEN OFFICE TOWER, NO.2A, PERSIARAN SURAN, TROPICANA INDAH, 47810, PETALING JAYA SELANGOR",
+    agency: {
+      name: "เซบา เอ็นเตอร์ไพร์ส",
+      license: "ต.1020/2544",
+      search: "เซบา",
+      phones: ["02-5386646"],
+    },
+    positions: [
+      {
+        title: "พนักงานนวดสปา (เพศหญิงและเพศชาย)",
+        count: 14,
+      },
+    ],
+    total: 14,
+    sex: "any",
+    sexQuote: "(เพศหญิงและเพศชาย)",
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "พนักงานนวดสปา",
+        main: "เงินเดือน 2,600 ริงกิต/เดือน",
+        baht: "ประมาณ 21,450 บาท/เดือน",
+        note: "ตัวเลขเงินบาทตามที่ใบนี้แปลงไว้",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "employer",
+        quote: "นายจ้างจัดหาที่พักและจัดหารถรับส่งไป-กลับจากที่ทำงานไปยังที่พักให้โดยไม่คิดมูลค่า",
+        ref: "เงื่อนไขการจ้างงาน ข้อ 4",
+      },
+      {
+        item: "อาหาร",
+        who: "employer",
+        quote: "นายจ้างจัดเตรียมอุปกรณ์เครื่องครัวและอาหารวันละ 3 มื้อ ให้โดยไม่คิดมูลค่า",
+        ref: "เงื่อนไขการจ้างงาน ข้อ 3",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "employer",
+        quote: "นายจ้างจ่ายค่าบัตรโดยสารเครื่องบินไป-กลับ ไทยถึงมาเลเซียและมาเลเซียถึงไทย(เมื่อสิ้นสุดสัญญาจ้าง)ให้โดยไม่คิดมูลค่า",
+        ref: "เงื่อนไขการจ้างงาน ข้อ 5",
+      },
+    ],
+    terms: [
+      "ระยะเวลาสัญญาจ้าง - 1 (หนึ่ง) ปี",
+      "ชั่วโมงการทำงาน 7.5 ชั่วโมงต่อวัน ไม่รวมล่วงเวลา",
+      "อื่นๆ เป็นตามที่กฎหมายแรงงานมาเลเซียกำหนด",
+    ],
+    windowStart: "2026-11-25",
+    windowEnd: "2027-01-23",
+    issued: "2026-11-25",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 1 ธ.ค. 2569; ผ่าน 28 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(152508), page: 1 },
+  },
 ];
 
 // What each `who` value means, worded for workers. Never say "ฟรี".
