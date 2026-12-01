@@ -12,7 +12,7 @@
 // - Each entry is read by one reader and confirmed by a second (`verified`).
 //   Do not add an entry without both.
 
-export const ROUNDS_UPDATED = "2026-11-26";
+export const ROUNDS_UPDATED = "2026-12-01";
 
 const FEE_BAN = "ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน";
 const doe = (id) => `https://www.doe.go.th/prd/download/download_by_pool_file/${id}`;
@@ -1331,6 +1331,84 @@ export const ROUNDS = [
     verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 26 พ.ย. 2569; ผ่าน 26 จุดตรวจ",
     feeBan: FEE_BAN,
     source: { url: doe(152409), page: 1 },
+  },
+  {
+    permit: "167/2569",
+    slug: "167-2569",
+    country: "IL",
+    channel: "private",
+    industry: "ก่อสร้าง",
+    employer: "AZURE PEARLS LTD.",
+    employerPlace: "18 JERUSALEM BOULEVARD ST, (BUILDING K), ASHDOD ISRAEL",
+    agency: {
+      name: "เวิลด์ แม็ป",
+      license: "ต.1172/2555",
+      search: "เวิลด์",
+      phones: ["02-1939036", "02-1939027", "092-2562351", "092-2596298", "062-5685598"],
+    },
+    positions: [
+      {
+        title: "ช่างปูน",
+        count: 50,
+      },
+      {
+        title: "ช่างเหล็ก",
+        count: 50,
+      },
+      {
+        title: "ช่างทำงานที่สูง",
+        count: 25,
+      },
+      {
+        title: "ช่างติดตั้ง",
+        count: 25,
+      },
+    ],
+    total: 150,
+    sex: "male",
+    sexQuote: "อายุ 25-45 ปี เพศชาย",
+    ageMin: 25,
+    ageMax: 45,
+    pay: [
+      {
+        label: "ทุกตำแหน่ง",
+        main: "8,099.52 เชคเกลต่อเดือน",
+        baht: "ประมาณ 86,259.88 บาทต่อเดือน",
+        note: "สำหรับ 236 ชั่วโมงตามกฎหมายของรัฐอิสราเอล · ใบนี้ใช้อัตรา 1 เชเกล = 10.65 บาท",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "deduct",
+        quote: "นายจ้างจัดหาที่พักให้โดยหักจากค่าจ้างตามที่กฎหมายแรงงานอิสราเอลกำหนด",
+        ref: "เงื่อนไขข้อ 4",
+      },
+      {
+        item: "อาหาร",
+        who: "worker",
+        quote: "ลูกจ้างเป็นผู้จัดหาอาหารด้วยตนเอง",
+        ref: "เงื่อนไขข้อ 5",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "worker",
+        quote: "ลูกจ้างเป็นผู้รับผิดชอบค่าบัตรโดยสารเครื่องบินไป-กลับ",
+        ref: "เงื่อนไขข้อ 6",
+      },
+    ],
+    terms: [
+      "อายุ 25-45 ปี เพศชาย",
+      "ระยะเวลาการจ้างงาน : 1 ปี ต่อสัญญาได้ 5 ปี",
+      "ชั่วโมงการทำงาน : 8 ชั่วโมงต่อวัน 6 วันต่อสัปดาห์ หากทำงาน 9 ชั่วโมงต่อวัน 5 วันต่อสัปดาห์ (ทำงานปกติ 182 ชั่วโมงต่อเดือน ค่าล่วงเวลา 54 ชั่วโมงต่อเดือน) รวมทำงาน 236 ชั่วโมงต่อเดือน",
+      "เงื่อนไขอื่นๆ : เป็นไปตามกฎหมายแรงงานของรัฐอิสราเอล",
+    ],
+    windowStart: "2026-11-24",
+    windowEnd: "2027-01-22",
+    issued: "2026-11-24",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 1 ธ.ค. 2569; ผ่าน 36 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(152500), page: 1 },
   },
 ];
 
