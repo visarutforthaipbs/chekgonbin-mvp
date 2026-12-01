@@ -1475,6 +1475,66 @@ export const ROUNDS = [
     feeBan: FEE_BAN,
     source: { url: doe(152502), page: 1 },
   },
+  {
+    permit: "169/2569",
+    slug: "169-2569",
+    country: "TW",
+    channel: "private",
+    industry: "ก่อสร้าง",
+    employer: "FAR EASTERN GENERAL CONTRACTOR INC.",
+    employerPlace: "5F, NO.267, SEC.2, DUNHUA S. RD., DA' AN DIST., TAIPEI CITY, TAIWAN (R.O.C.)",
+    agency: {
+      name: "เถาหยวน ไต้หวัน",
+      license: "ต.1187/2558",
+      search: "เถาหยวน",
+      phones: ["06-3546-6636"],
+    },
+    positions: [
+      {
+        title: "กรรมกร (ชาย)",
+        count: 128,
+      },
+    ],
+    total: 128,
+    sex: "male",
+    sexQuote: "(ชาย)",
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "กรรมกร (ชาย)",
+        main: "29,500 เหรียญไต้หวัน/เดือน",
+        baht: "ประมาณ 33,335 บาท/เดือน",
+        note: "ตัวเลขเงินบาทตามที่ใบนี้แปลงไว้",
+      },
+    ],
+    costs: [
+      {
+        item: "อาหารและที่พัก",
+        who: "deduct",
+        quote: "นายจ้างจัดอาหารและที่พักให้โดยหักจากค่าจ้างเดือนละ 2,500 เหรียญไต้หวัน (ประมาณ 2,825 บาทต่อเดือน)",
+        ref: "เงื่อนไขข้อ 3",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "employer",
+        quote: "และจ่ายค่าโดยสารเครื่องบินไป-กลับให้โดยไม่คิดมูลค่า",
+        ref: "เงื่อนไขข้อ 3",
+      },
+    ],
+    terms: [
+      "พื้นที่จังหวัด (ระบุจังหวัดที่ผู้รับอนุญาตมีสำนักงานตั้งอยู่) นครราชสีมา",
+      "ระยะเวลาของสัญญาจ้าง 3(สาม) ปี",
+      "ชั่วโมงการทำงานปกติของลูกจ้างในแต่ละวันให้ขึ้นอยู่กับข้อกำหนดของนายจ้างแต่ต้องไม่เกินวันละ 8 ชั่วโมงและเมื่อรวมกันแล้วต้องไม่เกิน 40 ชั่วโมงต่อสัปดาห์",
+      "เงื่อนไขอื่น ๆ เป็นไปตามกฎหมายแรงงานไต้หวัน",
+    ],
+    windowStart: "2026-11-24",
+    windowEnd: "2027-01-22",
+    issued: "2026-11-24",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 1 ธ.ค. 2569; ผ่าน 27 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(152504), page: 1 },
+  },
 ];
 
 // What each `who` value means, worded for workers. Never say "ฟรี".
