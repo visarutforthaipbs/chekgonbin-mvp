@@ -24,6 +24,7 @@ export const COUNTRIES = {
   TW: { name: "ไต้หวัน" },
   SG: { name: "สิงคโปร์" },
   SA: { name: "ซาอุดีอาระเบีย" },
+  MY: { name: "มาเลเซีย" },
 };
 
 export const ROUNDS = [
