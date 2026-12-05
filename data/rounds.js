@@ -12,7 +12,7 @@
 // - Each entry is read by one reader and confirmed by a second (`verified`).
 //   Do not add an entry without both.
 
-export const ROUNDS_UPDATED = "2026-12-01";
+export const ROUNDS_UPDATED = "2026-12-05";
 
 const FEE_BAN = "ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน";
 const doe = (id) => `https://www.doe.go.th/prd/download/download_by_pool_file/${id}`;
@@ -1659,6 +1659,83 @@ export const ROUNDS = [
     verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 1 ธ.ค. 2569; ผ่าน 26 จุดตรวจ",
     feeBan: FEE_BAN,
     source: { url: doe(152506), page: 1 },
+  },
+  {
+    permit: "176/2569",
+    slug: "176-2569",
+    country: "IL",
+    channel: "private",
+    industry: "ก่อสร้าง",
+    employer: "FLYSHN LTD",
+    employerPlace: "HATZORAN 4,NETANYA, ISRAEL",
+    agency: {
+      name: "วี ดรากอน",
+      license: "ต.980/2543",
+      search: "วี ดรากอน",
+      phones: ["02-530-9050"],
+    },
+    positions: [
+      {
+        title: "ช่างเหล็ก",
+        count: 25,
+      },
+      {
+        title: "ช่างไม้",
+        count: 25,
+      },
+      {
+        title: "ช่างปูกระเบื้อง",
+        count: 25,
+      },
+      {
+        title: "ช่างปูน",
+        count: 25,
+      },
+    ],
+    total: 100,
+    sex: null,
+    sexQuote: null,
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "ทุกตำแหน่ง",
+        main: "พื้นฐาน ไม่น้อยกว่า 6,443.85 เชคเกลต่อเดือน",
+        baht: "ประมาณ 70,366.84 บาทต่อเดือน",
+        note: "ไม่รวมค่าล่วงเวลา · ใบนี้ใช้อัตรา 1 เชคเกล = 10.92 บาท",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "deduct",
+        quote: "นายจ้างจัดหาที่พักให้โดยหักจากค่าจ้างได้ ตามกฎหมายแรงงานอิสราเอลกำหนด",
+        ref: "เงื่อนไขข้อ 3",
+      },
+      {
+        item: "อาหาร",
+        who: "worker",
+        quote: "ค่าอาหารลูกจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 4",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "worker",
+        quote: "ค่าบัตรโดยสารเครื่องบินไป-กลับประเทศอิสราเอลลูกจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 5",
+      },
+    ],
+    terms: [
+      "ระยะเวลาการจ้างงาน 1(หนึ่ง) ปี ขยายเวลาการจ้างงานเป็น 5 ปี",
+      "ทำงาน 8 ชั่วโมงต่อวัน 6 วันต่อสัปดาห์ ทำงานปกติ 182 ชั่วโมงต่อเดือน (ค่าล่วงเวลา 54 ชั่วโมงต่อเดือน รวมทำงาน 236 ชั่วโมงต่อเดือน)",
+      "เงื่อนไขอื่นๆเป็นไปตามกฎหมายแรงงานประเทศอิสราเอล",
+    ],
+    windowStart: "2026-12-02",
+    windowEnd: "2027-01-30",
+    issued: "2026-12-02",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 5 ธ.ค. 2569; ผ่าน 34 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(152681), page: 1 },
   },
 ];
 
