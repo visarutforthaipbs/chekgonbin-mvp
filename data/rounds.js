@@ -1866,6 +1866,72 @@ export const ROUNDS = [
     feeBan: FEE_BAN,
     source: { url: doe(152834), page: 1 },
   },
+  {
+    permit: "179/2569",
+    slug: "179-2569",
+    country: "IL",
+    channel: "private",
+    industry: "ก่อสร้าง",
+    employer: "JAMINO MANPOWER LTD",
+    employerPlace: "5 Ha-Gdud ha-Ivri St Ashdod, Postcode 7745511",
+    agency: {
+      name: "แกรนด์ไอคอน อินเตอร์เนชั่นแนล",
+      license: "ต.1308/2569",
+      search: "แกรนด์ไอคอน",
+      phones: [],
+    },
+    positions: [
+      {
+        title: "คนงานก่อสร้างทั่วไป",
+        count: 100,
+      },
+    ],
+    total: 100,
+    sex: "male",
+    sexQuote: null,
+    ageMin: 25,
+    ageMax: 44,
+    pay: [
+      {
+        label: "คนงานก่อสร้างทั่วไป",
+        main: "6,443.85 เชคเกลต่อเดือน",
+        baht: "ประมาณ 67,016.04 บาทต่อเดือน",
+        note: "ใบนี้ใช้อัตรา 1 เชคเกล = 10.40 บาท ณ วันที่ 3 ธันวาคม 2569",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "deduct",
+        quote: "นายจ้างจะจัดหาที่พักอาศัยให้ (โดยจะหักจากเงินเดือนลูกจ้างไม่เกินกฎหมายกำหนด)",
+        ref: "เงื่อนไขข้อ 4",
+      },
+      {
+        item: "อาหาร",
+        who: "worker",
+        quote: "ลูกจ้างเป็นผู้จัดหาอาหารด้วยตนเอง",
+        ref: "เงื่อนไขข้อ 5",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "worker",
+        quote: "ลูกจ้างรับผิดชอบค่าบัตรโดยสารเครื่องบินไป-กลับ",
+        ref: "เงื่อนไขข้อ 6",
+      },
+    ],
+    terms: [
+      "ระยะเวลาการจ้างงาน 1 ปีต่อได้สูงสุด 5 ปี 3 เดือน",
+      "ชั่วโมงการทำงานปกติ 182 ชั่วโมงต่อเดือน ทำงานล่วงเวลา 54 ชั่วโมงต่อเดือน รวม 236 ชั่วโมงต่อเดือน",
+      "อายุ 25-44 ปี",
+      "เงื่อนไขอื่น ๆ เป็นไปตามกฎหมายแรงงานของรัฐอิสราเอล",
+    ],
+    windowStart: "2026-12-04",
+    windowEnd: "2027-02-01",
+    issued: "2026-12-04",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 12 ธ.ค. 2569; ผ่าน 29 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(152832), page: 1 },
+  },
 ];
 
 // What each `who` value means, worded for workers. Never say "ฟรี".
