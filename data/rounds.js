@@ -12,7 +12,7 @@
 // - Each entry is read by one reader and confirmed by a second (`verified`).
 //   Do not add an entry without both.
 
-export const ROUNDS_UPDATED = "2026-12-05";
+export const ROUNDS_UPDATED = "2026-12-12";
 
 const FEE_BAN = "ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน";
 const doe = (id) => `https://www.doe.go.th/prd/download/download_by_pool_file/${id}`;
@@ -1736,6 +1736,76 @@ export const ROUNDS = [
     verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 5 ธ.ค. 2569; ผ่าน 34 จุดตรวจ",
     feeBan: FEE_BAN,
     source: { url: doe(152681), page: 1 },
+  },
+  {
+    permit: "180/2569",
+    slug: "180-2569",
+    country: "IL",
+    channel: "private",
+    industry: "ผลิตภัณฑ์อิเล็กทรอนิกส์",
+    employer: "Vishay-Israel Ltd",
+    employerPlace: "Hatnufa 7, Petah Tikva",
+    agency: {
+      name: "แกรนด์ไอคอน อินเตอร์เนชั่นแนล",
+      license: "ต.1308/2569",
+      search: "แกรนด์ไอคอน",
+      phones: [],
+    },
+    positions: [
+      {
+        title: "คนงานทั่วไป",
+        count: 100,
+      },
+    ],
+    total: 100,
+    sex: "any",
+    sexQuote: "(เพศชายและหญิง)",
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "คนงานทั่วไป",
+        main: "6,443.85 เชคเกลต่อเดือน",
+        baht: "ประมาณ 67,016.04 บาทต่อเดือน",
+        note: "ใบนี้ใช้อัตรา 1 เชคเกล = 10.40 บาท ณ วันที่ 3 ธันวาคม 2569",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "deduct",
+        quote: "นายจ้างจัดหาที่พักให้ลูกจ้าง โดยจะหักเงินจากเงินเดือนลูกจ้างตามกฎหมายกำหนด",
+        ref: "เงื่อนไขข้อ 3",
+      },
+      {
+        item: "อาหาร",
+        who: "worker",
+        quote: "ลูกจ้างจะต้องเป็นผู้รับผิดชอบค่าใช้จ่ายเกี่ยวกับอาหารและเครื่องดื่มด้วยตนเอง",
+        ref: "เงื่อนไขข้อ 4",
+      },
+      {
+        item: "ประกันสุขภาพ",
+        who: "deduct",
+        quote: "นายจ้างทำประกันสุขภาพให้ลูกจ้างตั้งแต่วันแรกที่เริ่มทำงาน โดยหักค่าธรรมเนียมจากลูกจ้างตามกฎหมายอิสราเอลกำหนด",
+        ref: "เงื่อนไขข้อ 5",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "worker",
+        quote: "ตั๋วเครื่องบินบริษัทจะให้การสนับสนุนในการจัดหาตั๋วเครื่องบินไป-กลับประเทศไทย แต่ค่าใช้จ่ายทั้งหมดพนักงานต้องชำระเอง",
+        ref: "เงื่อนไขข้อ 6",
+      },
+    ],
+    terms: [
+      "ระยะเวลาการจ้างงาน 5 ปี 3 เดือน",
+      "ชั่วโมงการทำงานปกติ 182 ชั่วโมงต่อเดือน และมีการทำงานล่วงเวลา (OT)",
+    ],
+    windowStart: "2026-12-04",
+    windowEnd: "2027-02-01",
+    issued: "2026-12-04",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 12 ธ.ค. 2569; ผ่าน 28 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(152833), page: 1 },
   },
 ];
 
