@@ -12,7 +12,7 @@
 // - Each entry is read by one reader and confirmed by a second (`verified`).
 //   Do not add an entry without both.
 
-export const ROUNDS_UPDATED = "2026-12-12";
+export const ROUNDS_UPDATED = "2026-12-23";
 
 const FEE_BAN = "ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน";
 const doe = (id) => `https://www.doe.go.th/prd/download/download_by_pool_file/${id}`;
@@ -1999,6 +1999,73 @@ export const ROUNDS = [
     verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 12 ธ.ค. 2569; ผ่าน 30 จุดตรวจ",
     feeBan: FEE_BAN,
     source: { url: doe(152831), page: 1 },
+  },
+  {
+    permit: "183/2569",
+    slug: "183-2569",
+    country: "IL",
+    channel: "private",
+    industry: "ก่อสร้าง",
+    employer: "Jamino Manpower Ltd",
+    employerPlace: "5 Hagdud Haivri St., Ashdod",
+    agency: {
+      name: "อี.พี.เอ. อินเตอร์เนชั่นแนล",
+      license: "ต.1222/2562",
+      search: "อี.พี.เอ",
+      phones: ["098-8299796", "080-0785288", "098-2895518"],
+    },
+    positions: [
+      {
+        title: "คนงานก่อสร้างทั่วไป",
+        count: 100,
+      },
+    ],
+    total: 100,
+    sex: "male",
+    sexQuote: null,
+    ageMin: 25,
+    ageMax: 44,
+    pay: [
+      {
+        label: "คนงานก่อสร้างทั่วไป",
+        main: "6,448.85 เชคเกลต่อเดือน",
+        baht: "ประมาณ 66,165.20 บาทต่อเดือน",
+        note: "ไม่รวมค่าล่วงเวลา · ใบนี้ใช้อัตรา 1 เชคเกล = 10.26 บาท ณ วันที่ 8 ธันวาคม 2569",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "deduct",
+        quote: "นายจ้างจัดหาที่พักให้โดยหักค่าใช้จ่ายตามที่กฎหมายกำหนด",
+        ref: "เงื่อนไขข้อ 5",
+      },
+      {
+        item: "อาหาร",
+        who: "worker",
+        quote: "ค่าอาหารลูกจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 6",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "worker",
+        quote: "ค่าบัตรโดยสารเครื่องบินไป-กลับประเทศอิสราเอลลูกจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 7",
+      },
+    ],
+    terms: [
+      "ระยะเวลาการจ้างงาน 5 ปี 3 เดือน",
+      "ช่วงอายุ 25 - 44 ปี",
+      "ทำงาน 8 ชั่วโมงต่อวัน 6 วันต่อสัปดาห์ 182 ชั่วโมงต่อเดือน (ค่าล่วงเวลา 54 ชั่วโมงต่อเดือน รวมทำงาน 236 ชั่วโมงต่อเดือน)",
+      "ระยะเวลาทดลองงาน 3 เดือน",
+      "เงื่อนไขอื่น ๆ เป็นไปตามกฎหมายแรงงานของประเทศอิสราเอล",
+    ],
+    windowStart: "2026-12-17",
+    windowEnd: "2027-02-14",
+    issued: "2026-12-17",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 23 ธ.ค. 2569; ผ่าน 30 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(153192), page: 1 },
   },
 ];
 
