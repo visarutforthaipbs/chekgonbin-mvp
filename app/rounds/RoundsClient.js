@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { activeRounds, checkEligibility, COUNTRIES, ROUNDS_UPDATED, thaiDate } from "@/data/rounds";
 import { RoundCard } from "@/components/rounds/RoundParts";
 import { trackEvent } from "@/utils/analytics";
@@ -11,11 +12,18 @@ const SEX_OPTIONS = [
   { value: "female", label: "หญิง" },
 ];
 
-function Segmented({ label, options, value, onChange, name }) {
+function Segmented({ label, options, value, onChange, name, scroll = false }) {
   return (
-    <fieldset className="flex flex-col gap-1.5">
-      <legend className="text-footnote font-bold text-label-2 mb-1.5">{label}</legend>
-      <div className="inline-flex flex-wrap gap-2" role="radiogroup">
+    <fieldset className="flex flex-col gap-1.5 min-w-0">
+      <legend className={scroll ? "sr-only" : "text-footnote font-bold text-label-2 mb-1.5"}>{label}</legend>
+      <div
+        className={
+          scroll
+            ? "flex gap-2 overflow-x-auto -mx-4 px-4 py-1 md:mx-0 md:px-0 md:flex-wrap [scrollbar-width:none]"
+            : "inline-flex flex-wrap gap-2"
+        }
+        role="radiogroup"
+      >
         {options.map((o) => {
           const active = value === o.value;
           return (
@@ -26,7 +34,7 @@ function Segmented({ label, options, value, onChange, name }) {
               aria-checked={active}
               name={name}
               onClick={() => onChange(o.value)}
-              className={`btn ${active ? "btn-prominent" : "btn-gray"}`}
+              className={`btn shrink-0 ${active ? "btn-prominent" : "btn-gray"}`}
             >
               {o.label}
             </button>
@@ -42,6 +50,7 @@ export default function RoundsClient() {
   const [age, setAge] = useState("");
   const [country, setCountry] = useState("");
   const [sort, setSort] = useState("end");
+  const [eligOpen, setEligOpen] = useState(false);
 
   const rounds = useMemo(() => activeRounds(), []);
   const countryOptions = useMemo(() => {
@@ -86,49 +95,68 @@ export default function RoundsClient() {
           </p>
         </header>
 
-        <section aria-labelledby="eligibility-heading" className="card p-4 md:p-5 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-8">
-          <div className="flex flex-col gap-1 lg:basis-full">
-            <h2 id="eligibility-heading" className="text-headline font-bold text-label">ฉันสมัครได้ไหม</h2>
-            <p className="text-footnote text-label-2">ใส่ข้อมูลเพื่อเทียบกับเงื่อนไขในใบอนุญาต ข้อมูลไม่ถูกส่งหรือเก็บไว้ที่ใด</p>
-          </div>
+        {countryOptions.length > 2 && (
           <Segmented
-            label="เพศ"
-            name="sex"
-            options={SEX_OPTIONS}
-            value={sex}
+            scroll
+            label="ประเทศ"
+            name="country"
+            options={countryOptions}
+            value={country}
             onChange={(v) => {
-              setSex(v);
-              track("sex", v || "none");
+              setCountry(v);
+              track("country", v || "all");
             }}
           />
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="age" className="text-footnote font-bold text-label-2">
-              อายุ (ปี)
-            </label>
-            <input
-              id="age"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={age}
-              onChange={(e) => onAge(e.target.value)}
-              onBlur={() => age && track("age", age)}
-              placeholder="เช่น 35"
-              className="field bg-surface-2 max-w-[10rem] tabular-nums"
-              autoComplete="off"
-            />
-          </div>
-          {countryOptions.length > 2 && (
+        )}
+
+        <section aria-labelledby="eligibility-heading" className="card overflow-hidden md:p-5 md:flex md:flex-wrap md:items-end md:gap-x-8 md:gap-y-4">
+          <h2 id="eligibility-heading" className="text-headline font-bold text-label md:basis-full">
+            <button
+              type="button"
+              aria-expanded={eligOpen}
+              aria-controls="eligibility-fields"
+              onClick={() => setEligOpen((o) => !o)}
+              className="md:hidden w-full min-h-14 px-4 flex items-center justify-between gap-3 text-left"
+            >
+              <span>
+                ฉันสมัครได้ไหม
+                <span className="block text-footnote font-normal text-label-2">
+                  {filtering ? "กำลังเทียบกับเพศ/อายุที่ใส่ไว้" : "ใส่เพศและอายุ เพื่อเทียบกับใบอนุญาต"}
+                </span>
+              </span>
+              <ChevronDown size={20} className={`shrink-0 text-accent-ink transition-transform ${eligOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
+            <span className="hidden md:block">ฉันสมัครได้ไหม</span>
+          </h2>
+          <div id="eligibility-fields" className={`${eligOpen ? "flex" : "hidden"} md:flex flex-wrap items-end gap-x-8 gap-y-4 px-4 pb-4 md:p-0`}>
             <Segmented
-              label="ประเทศ"
-              name="country"
-              options={countryOptions}
-              value={country}
+              label="เพศ"
+              name="sex"
+              options={SEX_OPTIONS}
+              value={sex}
               onChange={(v) => {
-                setCountry(v);
-                track("country", v || "all");
+                setSex(v);
+                track("sex", v || "none");
               }}
             />
-          )}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="age" className="text-footnote font-bold text-label-2">
+                อายุ (ปี)
+              </label>
+              <input
+                id="age"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={age}
+                onChange={(e) => onAge(e.target.value)}
+                onBlur={() => age && track("age", age)}
+                placeholder="เช่น 35"
+                className="field bg-surface-2 max-w-[10rem] tabular-nums"
+                autoComplete="off"
+              />
+            </div>
+            <p className="basis-full text-footnote text-label-2">ข้อมูลไม่ถูกส่งหรือเก็บไว้ที่ใด</p>
+          </div>
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
@@ -182,8 +210,9 @@ export default function RoundsClient() {
           <p>• วันที่บนการ์ดคือช่วงที่บริษัทได้รับอนุญาตให้รับสมัคร รอบอาจเต็มและปิดก่อน</p>
           <p>• ค่าเงินบาทเป็นตัวเลขที่กรมฯ แปลงไว้ในแต่ละใบ อัตราจริงตอนรับเงินอาจต่างไป</p>
           <p>
-            • สงสัยอะไร โทรสายด่วนกรมการจัดหางาน{" "}
-            <a href="tel:1506" className="font-bold text-accent-ink underline underline-offset-2">1506 กด 2</a>
+            • สงสัยอะไร โทรสายด่วน{" "}
+            <a href="tel:1694" className="font-bold text-accent-ink underline underline-offset-2">1694</a> กรมการจัดหางาน หรือ{" "}
+            <a href="tel:1506" className="font-bold text-accent-ink underline underline-offset-2">1506 กด 2</a> กระทรวงแรงงาน
           </p>
         </section>
       </div>

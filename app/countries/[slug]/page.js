@@ -69,7 +69,7 @@ function Workforce({ code, name }) {
         {" · "}
         <span className="whitespace-nowrap">มากเป็นอันดับ {w.rank} จาก {WORKFORCE.countries} ประเทศ</span>
       </p>
-      <p className="text-footnote text-label-3 tabular-nums">
+      <p className="text-footnote text-label-2 tabular-nums">
         {diff == null
           ? null
           : diff === 0
@@ -86,7 +86,11 @@ export default async function CountryPage({ params }) {
   const { slug } = await params;
   const c = getCountry(slug);
   if (!c) notFound();
-  const rounds = activeRounds().filter((r) => r.country === c.code);
+  const rounds = activeRounds()
+    .filter((r) => r.country === c.code)
+    .sort((a, b) => a.windowEnd.localeCompare(b.windowEnd));
+  const first = rounds.length > 4 ? rounds.slice(0, 3) : rounds;
+  const rest = rounds.slice(first.length);
   const shareTitle = `ไปทำงาน${c.name} ดูทั้งเส้นทางก่อนโอนเงิน — Thai Migrant Watch`;
 
   return (
@@ -108,7 +112,7 @@ export default async function CountryPage({ params }) {
         aria-label="ขั้นตอนการเดินทาง"
         className="glass sticky top-14 md:top-16 z-30 border-b border-[var(--glass-edge)] mt-5"
       >
-        <ul className="mx-auto max-w-5xl flex gap-1 overflow-x-auto px-4 md:px-6 py-2 [scrollbar-width:none]">
+        <ul className="mx-auto max-w-5xl flex gap-1 overflow-x-auto pl-4 pr-12 md:px-6 py-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_82%,transparent)] md:[mask-image:none]">
           {STAGES.map((s) => (
             <li key={s.id} className="shrink-0">
               <a
@@ -151,12 +155,27 @@ export default async function CountryPage({ params }) {
               <>
                 <h3 className="text-headline font-bold text-label">งานมีใบอนุญาตตอนนี้ ({rounds.length})</h3>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {rounds.map((r) => (
+                  {first.map((r) => (
                     <li key={r.slug}>
                       <RoundCard r={r} />
                     </li>
                   ))}
                 </ul>
+                {rest.length > 0 && (
+                  <details className="group">
+                    <summary className="btn btn-gray w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                      <span className="group-open:hidden">ดูใบอนุญาตอีก {rest.length} ใบ</span>
+                      <span className="hidden group-open:inline">ย่อรายการ</span>
+                    </summary>
+                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                      {rest.map((r) => (
+                        <li key={r.slug}>
+                          <RoundCard r={r} />
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </>
             ) : (
               <p className="text-callout text-label-2">

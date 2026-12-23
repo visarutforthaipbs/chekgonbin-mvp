@@ -48,7 +48,7 @@ export function CostList({ r, showQuote = false }) {
             </div>
             {showQuote && c.quote && (
               <p className="text-footnote text-label-2 pl-3 border-l-2 border-separator-strong">
-                “{c.quote}” <span className="text-label-3">({c.ref})</span>
+                “{c.quote}” <span className="text-label-2">({c.ref})</span>
               </p>
             )}
             {showQuote && !c.quote && (
@@ -59,6 +59,11 @@ export function CostList({ r, showQuote = false }) {
       })}
     </ul>
   );
+}
+
+/** The stored verification note names internal tools and bots; readers get the same facts without them. */
+export function publicVerified(note = "") {
+  return note.replace(/ ?โดย thmw-[a-z]+( และ thmw-[a-z]+)?/g, "").replace(/ ?\(typhoon-ocr[^)]*\)/g, "");
 }
 
 /** Short chip versions for the job-board card ("ไม่ระบุ" is explained in the page's "อ่านอย่างไร" box). */
@@ -77,14 +82,14 @@ export function ageShort(r) {
 }
 
 /** "ประมาณ 29,226.48 บาท/เดือน (ตามที่ใบนี้แปลงไว้)" -> ["ประมาณ 29,226.48 บาท/เดือน", "(ตามที่ใบนี้แปลงไว้)"] */
-function splitBaht(baht = "") {
+export function splitBaht(baht = "") {
   const i = baht.indexOf("บาท/เดือน");
   if (i < 0) return [baht, ""];
   const cut = i + "บาท/เดือน".length;
   return [baht.slice(0, cut).trim(), baht.slice(cut).trim()];
 }
 
-function Chip({ icon: Icon, children }) {
+export function Chip({ icon: Icon, children }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-fill px-2.5 py-1 text-footnote font-medium text-label whitespace-nowrap">
       {Icon && <Icon size={14} className="text-label-2" aria-hidden="true" />}
@@ -109,14 +114,14 @@ export function RoundCard({ r, verdict }) {
             <Flag code={r.country} size={20} className="shrink-0 rounded-[3px]" />
             <span className="truncate">{c.name}</span>
           </p>
-          <span className="shrink-0 text-caption font-medium text-label-3 tabular-nums">จต.2 {r.permit}</span>
+          <span className="shrink-0 text-caption font-medium text-label-2 tabular-nums">จต.2 {r.permit}</span>
         </div>
 
         <div className="flex flex-col gap-1">
-          <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label line-clamp-2">
+          <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label text-balance">
             {headline(r)}
           </h2>
-          {r.positions.length > 2 && <p className="text-footnote text-label-2 line-clamp-2">{positionsLabel(r)}</p>}
+          {r.positions.length > 2 && <p className="text-footnote text-label-2">{positionsLabel(r)}</p>}
           <p className="text-footnote text-label-2 truncate">
             {r.agency.name} · <span className="tabular-nums">{r.agency.license}</span>
           </p>
@@ -138,7 +143,7 @@ export function RoundCard({ r, verdict }) {
           <p className="text-title3 font-bold text-label tabular-nums">{bahtMain}</p>
           <p className="text-footnote text-label-2 tabular-nums">
             {pay.main}
-            {bahtNote && <span className="text-label-3"> {bahtNote}</span>}
+            {bahtNote && <span> {bahtNote}</span>}
           </p>
         </div>
 

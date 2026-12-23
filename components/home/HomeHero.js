@@ -17,7 +17,7 @@ export default function HomeHero() {
           ประเทศไหน?
         </h1>
         <p className="text-body text-label-2 md:max-w-md text-balance">
-          เลือกประเทศ แล้วดูทั้งเส้นทาง ตั้งแต่สมัครจนกลับบ้าน
+          เลือกประเทศ แล้วดูทั้ง<span className="whitespace-nowrap">เส้นทาง</span> ตั้งแต่สมัครจนกลับบ้าน
         </p>
       </header>
 
@@ -72,10 +72,12 @@ export default function HomeHero() {
             <span className="text-accent-ink font-bold tabular-nums" aria-hidden="true">
               {row.n}
             </span>
-            <span className="flex-1">{row.text}</span>
-            <span className="inline-flex items-center gap-0.5 text-callout font-medium text-accent-ink whitespace-nowrap">
-              {row.cta}
-              <ChevronRight size={18} aria-hidden="true" />
+            <span className="flex-1 flex flex-col py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <span>{row.text}</span>
+              <span className="inline-flex items-center gap-0.5 text-callout font-medium text-accent-ink whitespace-nowrap">
+                {row.cta}
+                <ChevronRight size={18} aria-hidden="true" />
+              </span>
             </span>
           </Link>
         ))}
