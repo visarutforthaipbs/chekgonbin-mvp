@@ -2067,6 +2067,72 @@ export const ROUNDS = [
     feeBan: FEE_BAN,
     source: { url: doe(153192), page: 1 },
   },
+  {
+    permit: "184/2569",
+    slug: "184-2569",
+    country: "HK",
+    channel: "private",
+    industry: "การบริการ(ส่วนบุคคล)",
+    employer: "OVERSEAS EMPLOYMENT CENTRE LTD.",
+    employerPlace: "4/F ON LOK YUEN BUILDING,25 DES VOEUX ROAD CENTRAL, HONG KONG",
+    agency: {
+      name: "แม่บ้านฮ่องกง",
+      license: "ต.1070/2546",
+      search: "แม่บ้านฮ่องกง",
+      phones: ["02-2711368"],
+    },
+    positions: [
+      {
+        title: "ผู้ช่วยงานบ้าน (ชาย/หญิง)",
+        count: 198,
+      },
+    ],
+    total: 198,
+    sex: "any",
+    sexQuote: null,
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "ผู้ช่วยงานบ้าน",
+        main: "5,220 เหรียญฮ่องกงต่อเดือน",
+        baht: "ประมาณ 22,550 บาทต่อเดือน",
+        note: "ใบนี้ใช้อัตรา 1 เหรียญฮ่องกง = 4.32 บาท ณ วันที่ 4 ธันวาคม 2569",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "employer",
+        quote: "ที่พักค่ารักษาพยาบาล และบัตรโดยสารเครื่องบินไป-กลับ นายจ้างจัดหาให้โดยไม่คิดมูลค่า",
+        ref: "เงื่อนไขข้อ 4",
+      },
+      {
+        item: "อาหาร",
+        who: "employer",
+        quote: "นายจ้างจัดอาหารหรือจ่ายค่าอาหารให้เดือนละ 1,236 เหรียญฮ่องกง",
+        ref: "เงื่อนไขข้อ 3",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "employer",
+        quote: "ที่พักค่ารักษาพยาบาล และบัตรโดยสารเครื่องบินไป-กลับ นายจ้างจัดหาให้โดยไม่คิดมูลค่า",
+        ref: "เงื่อนไขข้อ 4",
+      },
+    ],
+    terms: [
+      "ระยะเวลาของสัญญาจ้างงาน 2 ปี",
+      "ทำงาน 6 วันต่อสัปดาห์วันหยุด 1 วันต่อสัปดาห์",
+      "ที่พักค่ารักษาพยาบาล และบัตรโดยสารเครื่องบินไป-กลับ นายจ้างจัดหาให้โดยไม่คิดมูลค่า",
+      "เงื่อนไขอื่นๆ เป็นไปตามกฎหมายแรงงานฮ่องกง",
+    ],
+    windowStart: "2026-12-17",
+    windowEnd: "2027-02-14",
+    issued: "2026-12-17",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 23 ธ.ค. 2569; ผ่าน 28 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(153193), page: 1 },
+  },
 ];
 
 // What each `who` value means, worded for workers. Never say "ฟรี".
