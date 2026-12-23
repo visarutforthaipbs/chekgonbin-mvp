@@ -204,7 +204,7 @@ export default function RoundsClient() {
           </details>
         )}
 
-        <section className="rounded-2xl bg-fill p-4 md:p-5 flex flex-col gap-2 text-footnote text-label-2 max-w-3xl">
+        <section className="card p-4 md:p-5 flex flex-col gap-2 text-footnote text-label-2 max-w-3xl">
           <h2 className="text-callout font-bold text-label">อ่านอย่างไร</h2>
           <p>• “ใบอนุญาตไม่ได้ระบุ” แปลว่าใบไม่ได้เขียนเรื่องนั้นไว้ ไม่ได้แปลว่ารับทุกคน ให้ถามบริษัทก่อนสมัคร</p>
           <p>• วันที่บนการ์ดคือช่วงที่บริษัทได้รับอนุญาตให้รับสมัคร รอบอาจเต็มและปิดก่อน</p>

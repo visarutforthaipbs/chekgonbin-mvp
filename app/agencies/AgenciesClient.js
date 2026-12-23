@@ -125,9 +125,9 @@ function AgencyCard({ agency, index }) {
                   })
                 }
                 className="btn flex-1 md:flex-none justify-start bg-safe-tint text-safe-ink hover:opacity-90"
-                aria-label={`โทรเบอร์ทางการ ${phone.display}`}
               >
                 <Phone size={18} aria-hidden="true" />
+                <span className="sr-only">โทร </span>
                 <span className="tabular-nums">{phone.display}</span>
                 <span className="ml-auto md:ml-3 text-footnote font-medium">เบอร์ทางการ</span>
               </a>
@@ -315,7 +315,7 @@ export default function AgenciesClient() {
 
   return (
     <div className="w-full flex flex-col items-center">
-      <div className="w-full max-w-3xl px-4 md:px-6 pt-8 md:pt-14 pb-12 md:pb-20 flex flex-col gap-5 md:gap-6">
+      <div className="w-full min-h-screen max-w-3xl px-4 md:px-6 pt-8 md:pt-14 pb-12 md:pb-20 flex flex-col gap-5 md:gap-6">
         <header className="flex flex-col gap-2">
           <h1 className="text-title1 md:text-large font-bold text-label tracking-tight">บริษัทจัดหางานที่ได้รับอนุญาต</h1>
           <p className="text-body text-label-2">

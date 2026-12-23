@@ -98,7 +98,7 @@ export default async function CountryPage({ params }) {
       {/* Title band */}
       <header className="mx-auto max-w-5xl px-4 md:px-6 pt-8 md:pt-14 flex flex-col gap-2">
         <p className="text-footnote text-label-2">
-          <Link href="/" className="text-accent-ink">ประเทศ</Link> › {c.name}
+          <Link href="/" className="text-accent-ink underline underline-offset-2">ประเทศ</Link> › {c.name}
         </p>
         <h1 className="flex items-center gap-3 text-title1 md:text-large font-bold text-label tracking-tight">
           <Flag code={c.code} size={28} className="mt-0.5" />
