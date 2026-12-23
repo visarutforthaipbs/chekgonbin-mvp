@@ -2133,6 +2133,78 @@ export const ROUNDS = [
     feeBan: FEE_BAN,
     source: { url: doe(153193), page: 1 },
   },
+  {
+    permit: "182/2569",
+    slug: "182-2569",
+    country: "MY",
+    channel: "private",
+    industry: "การบริการ",
+    employer: "ORIENTAL BLITZ REFLEXOLOGY",
+    employerPlace: "NO.11 JALAN TODAK 4, SEBERANG JAYA, 13700 PINANG, MALAYSIA",
+    agency: {
+      name: "มาลินโด",
+      license: "ต.8/2527",
+      search: "มาลินโด",
+      phones: ["02-6769216", "085-5316142", "091-0362614", "081-2343484"],
+    },
+    positions: [
+      {
+        title: "พนักงานนวดสปา (หญิง)",
+        count: 10,
+      },
+    ],
+    total: 10,
+    sex: "female",
+    sexQuote: "(หญิง)",
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "พนักงานนวดสปา",
+        main: "3,000 ริงกิต/เดือน",
+        baht: "ประมาณ 24,810 บาท/เดือน",
+        note: "ใบนี้ใช้อัตรา 1 ริงกิตมาเลเซีย = 8.27 บาท ณ วันที่ 19 พฤศจิกายน 2569",
+      },
+    ],
+    costs: [
+      {
+        item: "ที่พัก",
+        who: "employer",
+        quote: "ที่พักและอาหาร: นายจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 2",
+      },
+      {
+        item: "อาหาร",
+        who: "employer",
+        quote: "ที่พักและอาหาร: นายจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 2",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "employer",
+        quote: "ค่าเดินทาง: นายจ้างเป็นผู้จัดหาตั๋วเครื่องบินไป-กลับให้",
+        ref: "เงื่อนไขข้อ 5",
+      },
+      {
+        item: "การรักษาพยาบาล",
+        who: "employer",
+        quote: "การรักษาพยาบาล: นายจ้างเป็นผู้รับผิดชอบ",
+        ref: "เงื่อนไขข้อ 6",
+      },
+    ],
+    terms: [
+      "ระยะเวลาสัญญาจ้าง 2 ปี และสามารถต่ออายุได้",
+      "เวลาทำงาน: วันละ 7.5 ชั่วโมง จำนวน 6 วันต่อสัปดาห์",
+      "วันลาพักร้อนประจำปี: ปีละ 8 วัน โดยเป็นไปตามกฎหมายแรงงานของประเทศมาเลเซีย",
+      "เงื่อนไขอื่นๆ ให้เป็นไปตามกฎหมายแรงงานของประเทศมาเลเซีย",
+    ],
+    windowStart: "2026-12-08",
+    windowEnd: "2027-02-05",
+    issued: "2026-12-08",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 23 ธ.ค. 2569; ผ่าน 31 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(153191), page: 1 },
+  },
 ];
 
 // What each `who` value means, worded for workers. Never say "ฟรี".
