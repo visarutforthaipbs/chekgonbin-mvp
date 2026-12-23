@@ -25,6 +25,7 @@ export const COUNTRIES = {
   SG: { name: "สิงคโปร์" },
   SA: { name: "ซาอุดีอาระเบีย" },
   MY: { name: "มาเลเซีย" },
+  HK: { name: "ฮ่องกง" },
 };
 
 export const ROUNDS = [

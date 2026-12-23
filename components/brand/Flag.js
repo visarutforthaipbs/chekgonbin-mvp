@@ -9,9 +9,10 @@ import TH from "country-flag-icons/react/3x2/TH";
 import SG from "country-flag-icons/react/3x2/SG";
 import SA from "country-flag-icons/react/3x2/SA";
 import MY from "country-flag-icons/react/3x2/MY";
+import HK from "country-flag-icons/react/3x2/HK";
 
 // Only the countries we publish — keeps the bundle to ~1 KB per flag.
-const Flags = { TW, KR, JP, IL, RO, LT, AE, TH, SG, SA, MY };
+const Flags = { TW, KR, JP, IL, RO, LT, AE, TH, SG, SA, MY, HK };
 
 // Country flag as an SVG (country-flag-icons, MIT), 3:2, rounded, hairline border so white
 // flags (JP) hold their shape on white. Never an emoji — emoji flags render as letters on
