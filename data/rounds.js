@@ -12,7 +12,7 @@
 // - Each entry is read by one reader and confirmed by a second (`verified`).
 //   Do not add an entry without both.
 
-export const ROUNDS_UPDATED = "2026-12-23";
+export const ROUNDS_UPDATED = "2026-12-31";
 
 const FEE_BAN = "ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน";
 const doe = (id) => `https://www.doe.go.th/prd/download/download_by_pool_file/${id}`;
@@ -2335,6 +2335,71 @@ export const ROUNDS = [
     verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจทานด้วยตาอีกรอบ 23 ธ.ค. 2569 (Thai OCR อ่านบางช่องไม่ได้เพราะตราประทับทับ)",
     feeBan: FEE_BAN,
     source: { url: doe(152507), page: 1 },
+  },
+  {
+    permit: "186/2569",
+    slug: "186-2569",
+    country: "TW",
+    channel: "private",
+    industry: "การผลิต ซ่อมแซมและประกอบยานพาหนะในการขนส่ง",
+    employer: "YULON MOTOR CO., LTD.",
+    employerPlace: "NO. 39-1, BOGONGKENG, SANYI TOWNSHIP, MIAOLI COUNTY, TAIWAN R.O.C",
+    agency: {
+      name: "ที.เอ็น.วาย.ไทร์นิตี้",
+      license: "ต.1089/2548",
+      search: "ที.เอ็น.วาย",
+      phones: ["02-5308151", "02-5592359"],
+    },
+    positions: [
+      {
+        title: "คนงานผลิตชิ้นส่วนอะไหล่รถยนต์",
+        count: 42,
+      },
+    ],
+    total: 42,
+    sex: "male",
+    sexQuote: null,
+    ageMin: null,
+    ageMax: null,
+    pay: [
+      {
+        label: "คนงานผลิตชิ้นส่วนอะไหล่รถยนต์",
+        main: "29,500 เหรียญไต้หวัน/เดือน",
+        baht: "ประมาณ 33,335 บาท/เดือน",
+        note: "ตัวเลขเงินบาทตามที่ใบนี้แปลงไว้",
+      },
+    ],
+    costs: [
+      {
+        item: "อาหาร",
+        who: "unclear",
+        quote: "นายจ้างจัดหาอาหารให้ลูกจ้างอย่างน้อย 3 มื้อต่อวันซึ่งรวมทั้งในวันหยุดงานและในระหว่างการลาป่วย",
+        ref: "เงื่อนไขข้อ 3",
+      },
+      {
+        item: "ที่พัก",
+        who: "deduct",
+        quote: "ตกลงจัดหาที่พักอาศัยที่ปลอดภัยให้โดยหักจากค่าจ้าง 2,500 เหรียญไต้หวันต่อเดือน (ประมาณ 2,825 บาทต่อเดือน)",
+        ref: "เงื่อนไขข้อ 3",
+      },
+      {
+        item: "ตั๋วเครื่องบินไป-กลับ",
+        who: "employer",
+        quote: "และจ่ายค่าบัตรโดยสารเครื่องบินไปกลับให้โดยไม่คิดมูลค่า",
+        ref: "เงื่อนไขข้อ 3",
+      },
+    ],
+    terms: [
+      "ระยะเวลาของสัญญาจ้างงาน 3(สาม) ปี",
+      "ชั่วโมงการทำงานของลูกจ้างในแต่ละวันให้ขึ้นอยู่กับข้อกำหนดของนายจ้างแต่ไม่เกิน 8 ชั่วโมงต่อวันและเมื่อรวมกันแล้วต้องไม่เกิน 40 ชั่วโมงต่อสัปดาห์",
+      "เงื่อนไขอื่น ๆ เป็นไปตามกฎหมายแรงงานไต้หวัน",
+    ],
+    windowStart: "2026-12-23",
+    windowEnd: "2027-02-20",
+    issued: "2026-12-23",
+    verified: "อ่านจากใบอนุญาตโดย thmw-pm และตรวจซ้ำด้วย Thai OCR (typhoon-ocr บน gpu01) 31 ธ.ค. 2569; ผ่าน 26 จุดตรวจ",
+    feeBan: FEE_BAN,
+    source: { url: doe(153420), page: 1 },
   },
 ];
 
