@@ -65,9 +65,27 @@ def unload(model):
         pass
 
 
+def settle(model, tries=30):
+    """Wait until the other models have really left VRAM. Ollama unloads in the background, and a model loaded too
+    early lands on the CPU (OCR at 9 tokens/s instead of ~100). A copy already sitting on the CPU is reloaded."""
+    for _ in range(tries):
+        try:
+            ps = json.load(urllib.request.urlopen(f"{OLLAMA}/api/ps", timeout=10)).get("models", [])
+        except Exception:  # noqa: BLE001
+            return
+        mine = [m for m in ps if m["name"] == model and m.get("size_vram", 0) < 0.8 * m.get("size", 1)]
+        others = [m for m in ps if m["name"] in {VISION, OCR, THAI_LLM} - {model}]
+        if not mine and not others:
+            return
+        for m in mine:
+            unload(m["name"])
+        time.sleep(2)
+
+
 def _chat(model, prompt, image=None, fmt=None, num_predict=6000, think=None):
     for other in {VISION, OCR, THAI_LLM} - {model}:
         unload(other)
+    settle(model)
     msg = {"role": "user", "content": prompt}
     if image:
         msg["images"] = [base64.b64encode(image).decode()]

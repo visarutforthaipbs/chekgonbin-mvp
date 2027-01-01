@@ -117,6 +117,16 @@ for w in banned:
     if base["costs"]:
         add(f"banned '{w}' in cost quote", lambda e, w=w: e["costs"][0].__setitem__("quote", (base["costs"][0].get("quote") or "") + f" {w}"))
 
+# จต.2ข (trainee) fields
+if base.get("type") == "trainee":
+    add("type dropped", lambda e: e.pop("type"))
+    add("feeNote loosened", lambda e: e.__setitem__("feeNote", e["feeNote"].replace("ไม่เกินสามสิบวัน", "ไม่เกินหกสิบวัน")))
+    add("feeNote replaced by ban", lambda e: e.__setitem__("feeNote", "ห้ามเรียกหรือรับค่าบริการจากคนหางาน"))
+    add("receiver wrong", lambda e: e.__setitem__("receiver", "ACME COOPERATIVE"))
+    for part in ("main", "baht", "note"):
+        for k in range(len(re.findall(r"\d", base["deduct"][part]))):
+            add(f"deduct {part} digit#{k}", lambda e, part=part, k=k: e["deduct"].__setitem__(part, digit_bump(base["deduct"][part], k)))
+
 def run(item):
     name, e = item
     with tempfile.NamedTemporaryFile("w", suffix=".entry.json", delete=False) as f:

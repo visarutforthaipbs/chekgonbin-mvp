@@ -67,16 +67,26 @@ def validate(e):
         raise ValueError(f"cost who not in COST_LABEL, or quote missing on a non-'unclear' item: {bad}")
     if not isinstance(e["source"].get("pool_id"), int):
         raise ValueError("source.pool_id (int) required")
+    if e.get("type") not in (None, "trainee"):
+        raise ValueError(f"unknown type {e['type']}")
+    if e.get("type") == "trainee":  # จต.2ข: the agency MAY collect a fee, so the จต.2 fee ban must never appear
+        miss = [k for k in ("feeNote", "receiver", "deduct") if not e.get(k)]
+        if miss or "feeBan" in e:
+            raise ValueError(f"trainee entry: missing {miss} or carries feeBan")
 
 
 def render(e, verified_note):
     e = dict(e)
-    pool = e.pop("source")["pool_id"]
+    source = e.pop("source")
+    pool, trainee = source["pool_id"], e.get("type") == "trainee"
     e.pop("feeBan", None)
+    e.pop("_bahtParts", None)  # verifier evidence only
+    e.pop("nameBox", None)  # verifier evidence only
     e.pop("crops", None)  # verifier evidence only, not site data
     e["verified"] = verified_note
     body = js(e, 4)
-    body = body[:-1].rstrip() + f"\n    feeBan: FEE_BAN,\n    source: {{ url: doe({pool}), page: 1 }},\n  }}"
+    tail = f'source: {{ url: doe({pool}), page: "1–2" }}' if trainee else f"feeBan: FEE_BAN,\n    source: {{ url: doe({pool}), page: 1 }}"
+    body = body[:-1].rstrip() + f"\n    {tail},\n  }}"
     return "  " + body + ",\n"
 
 
@@ -129,7 +139,7 @@ def main():
             DATA.write_text(src, encoding="utf-8")
             return 0
         sh(["git", "add", "data/rounds.js"])
-        sh(["git", "commit", "-m", f"data(rounds): auto-publish จต.2 {e['permit']} {e['country']} {e['total']} อัตรา "
+        sh(["git", "commit", "-m", f"data(rounds): auto-publish {'จต.2ข' if e.get('type') == 'trainee' else 'จต.2'} {e['permit']} {e['country']} {e['total']} อัตรา "
             f"(primary read + GPU Thai-OCR check PASS {verdict['checked']}/{verdict['checked']})", "--", "data/rounds.js"])
     except Exception:
         DATA.write_text(src, encoding="utf-8")

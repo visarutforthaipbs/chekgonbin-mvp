@@ -29,6 +29,17 @@ for (const r of ROUNDS) {
   for (const c of r.costs) assert.ok(COST_LABEL[c.who], "cost who: "+r.permit+" "+c.who);
   assert.ok(r.windowStart<=r.windowEnd, "window order: "+r.permit);
 }
+// จต.2ข (Japan trainee): the agency may collect a fee, so the จต.2 fee ban must never sit on one, and vice versa.
+for (const r of ROUNDS) {
+  if (r.type === "trainee") {
+    assert.ok(!r.feeBan, "trainee must not carry feeBan: "+r.permit);
+    assert.ok(r.feeNote?.includes("ไม่เกินอัตราที่กำหนด"), "trainee feeNote: "+r.permit);
+    assert.ok(r.receiver && r.deduct?.main && r.deduct?.baht && r.pay.length===2, "trainee fields: "+r.permit);
+  } else {
+    assert.equal(r.type, undefined, "unknown type: "+r.permit);
+    assert.ok(r.feeBan && !r.feeNote, "จต.2 needs feeBan: "+r.permit);
+  }
+}
 assert.equal(activeRounds("2099-01-01").length,0);
 assert.equal(thaiDate("2026-12-07"),"7 ธ.ค. 2569");
 const txt=JSON.stringify(ROUNDS);

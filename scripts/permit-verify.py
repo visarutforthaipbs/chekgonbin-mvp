@@ -148,6 +148,127 @@ def ensure_gpu():
     raise RuntimeError("lighthouse-gpu01 Ollama unreachable after wake")
 
 
+TRAINEE_FEE = ("การเรียกหรือรับค่าบริหารหรือค่าใช้จ่ายจากคนหางาน ให้เรียกรับได้ไม่เกินอัตราที่กำหนด และเรียกรับไว้ล่วงหน้า"
+               "ได้ไม่เกินสามสิบวันก่อนเดินทาง โดยออกใบรับค่าบริการและค่าใช้จ่ายตามแบบ จง. 37")
+
+
+def ocr_trainee(pdf, dpi, cache):
+    """จต.2ข (Japan technical trainee) permits are two pages: conditions + dates, then positions + pay."""
+    import pymupdf
+    doc = pymupdf.open(pdf)
+    if doc.page_count != 2:
+        raise ValueError(f"expected a 2-page จต.2ข permit, got {doc.page_count} pages")
+    key, out = hashlib.sha256(Path(pdf).read_bytes()).hexdigest()[:16], []
+    for i in range(2):
+        f = cache / f"{key}-p{i + 1}-{dpi}.txt"
+        if not f.exists():
+            ensure_gpu()
+            f.write_text(R.ocr_text(doc[i].get_pixmap(dpi=dpi).tobytes("png")), encoding="utf-8")
+        out.append(f.read_text(encoding="utf-8"))
+    return "\n".join(out)
+
+
+def trainee_checks(e, T, pdf):
+    """Extra facts only จต.2ข entries carry. Every number shown in `deduct` must be on the scan; a total the permit
+    does not print must be the sum of numbers that are, and its note must say we added it up."""
+    res, seen = [], numbers(T)
+    add = lambda f, ok, d="": res.append((f, bool(ok), d))  # noqa: E731
+    add("trainee form", "ฝึกปฏิบัติงาน" in re.sub(r"\s+", "", T), "form title names the trainee programme")
+    add("feeNote", e.get("feeNote") == TRAINEE_FEE and best_ratio(TRAINEE_FEE, T) >= 0.85,
+        f"similarity {best_ratio(TRAINEE_FEE, T):.2f}")
+    add("receiver", flat_strict(e.get("receiver") or "?") in flat_strict(T), e.get("receiver"))
+    either = re.search(r"[ชข]ายหรือหญิง", squash(T)) or squash(e.get("sexQuote") or "") == "ชายหรือหญิง"
+    add("sex either", not either or e.get("sex") == "any", f"entry {e.get('sex')} · scan says ชายหรือหญิง={bool(either)}")
+    have = {re.sub(r"\D", "", p) for p in e["agency"].get("phones", [])}
+    block = re.split(r"องค์กรผู้?รับ", T, maxsplit=1)[0]
+    add("phones complete", not (phone_digits(block) - have), f"entry {sorted(have)} · scan {sorted(phone_digits(block))}")
+    d = e.get("deduct") or {}
+    amounts = [re.sub(r",", "", x) for x in re.findall(r"(\d[\d,]*) เยน", d.get("note") or "")]
+    for n in amounts:
+        add(f"deduct part {n}", n in seen, d.get("note"))
+    main = re.sub(r"\D", "", d.get("main") or "")
+    summed = "เรารวมยอด" in (d.get("note") or "") and amounts and sum(map(int, amounts)) == int(main or 0)
+    add("deduct.main", main and (main in seen or summed), d.get("main"))
+    if amounts:
+        add("deduct parts add up", sum(map(int, amounts)) == int(main or 0), f"{amounts} vs {main}")
+    for n in numbers(d.get("baht") or ""):
+        parts = [int(x) for x in e.get("_bahtParts", [])]
+        ok = n in seen or (summed and parts and sum(parts) == int(n) and all(str(x) in seen for x in parts))
+        add(f"deduct.baht {n}", ok, d.get("baht"))
+    add("deduct note month", "ตั้งแต่เดือนที่ 2" in (d.get("note") or ""), d.get("note"))
+    # Stricter than จต.2: quotes and terms must be on the scan word for word, digits included, and whole lines
+    hay = flat_strict(T)
+    for c in e["costs"]:
+        add(f"cost exact '{c['item']}'", flat_strict(c["quote"]) in hay and whole(c["quote"], T), c["quote"])
+        add(f"cost who '{c['item']}'", c["who"] == who_from(c["quote"]), f"{c['who']} vs wording {who_from(c['quote'])}")
+    for t in e["terms"]:
+        add(f"term exact '{t[:30]}'", flat_strict(t) in hay and whole(t, T), t)
+    if e.get("sex") == "any":
+        # OCR reads ชาย as ขาย here: the scan may say either, but then DOE's title for this exact PDF must agree
+        q, sha = squash(e.get("sexQuote") or ""), hashlib.sha256(Path(pdf).read_bytes()).hexdigest()
+        st = Path(pdf).parent / "state.json"
+        seen_t = [squash(v.get("title", "")) for v in json.loads(st.read_text(encoding="utf-8"))["seen"].values()
+                  if v.get("permit") == e["permit"] and v.get("sha256") == sha] if st.exists() else []
+        ok = bool(q) and (q in squash(T) or (q == "ชายหรือหญิง" and "ขายหรือหญิง" in squash(T)
+                                            and any(f"{q}{e['total']}คน" in t for t in seen_t)))
+        add("sex any quoted", ok, e.get("sexQuote"))
+    m = re.findall(r"ออกให้\s*ณ\s*วันที่\s*(.{4,40})", T)
+    add("issued line", any(thai_date_re(e["issued"]).search(x) for x in m) and e["windowStart"] == e["issued"], m)
+    return res
+
+
+def flat_strict(s):
+    return re.sub(r"<[^>]+>|[\s*•,.\-–—:()\"'“”]", "", norm(s))
+
+
+def whole(quote, T):
+    """The quote may not start in the middle of a word/phrase: the character before it must be a break on the scan."""
+    q = flat_strict(quote)
+    raw = re.sub(r"<[^>]+>", "\n", T)
+    pat = r"[\s*•,.\-–—:()\"'“”]*".join(re.escape(ch) for ch in q)
+    return any(m.start() == 0 or not re.match(r"[\u0E00-\u0E7FA-Za-z0-9]", raw[m.start() - 1]) for m in re.finditer(pat, raw))
+
+
+def who_from(q):
+    """Payer as the จต.2ข wording states it. Unknown wording returns None -> HOLD, never a guess."""
+    q = squash(q)
+    if "หักจากเงินเดือน" in q:
+        return "deduct"
+    if re.search(r"ผู้ฝึก(?:ปฏิบัติ)?งาน(?:ทางด้านเทคนิค)?(?:ต้อง)?รับผิดชอบ|^ค่าที่พัก(?:ประมาณ)?[\d,]+เยน", q):
+        return "worker"
+    if re.search(r"(?:นายจ้าง|องค์กรผู้รับ)(?:จ่าย|เป็นผู้รับผิดชอบ)", q):
+        return "employer"
+    return None
+
+
+def name_crop(e, T, pdf, cache):
+    """จต.2ข only: agency name typed over the form's dotted line (185/2569). The entry's "nameBox" says WHERE the
+    line is; typhoon reads it in two widths at six sizes. Needs all of: registry name for this licence = entry name,
+    licence read on the page, the full name read exactly at least once, and every word of it at least twice."""
+    import pymupdf
+    name, lic = e["agency"]["name"], e["agency"]["license"]
+    reg, m = registry(lic), re.match(r"ต\.(\d+)/(\d{4})$", lic)
+    plain = lambda x: re.sub(r"[.\s]", "", squash(x))  # noqa: E731
+    if not reg or plain(reg["name"]) != plain(name) or not m or not re.search(rf"(?<!\d){m[1]}\s*/\s*{m[2]}", T):
+        return False, "registry or licence does not match"
+    page, reads = pymupdf.open(pdf)[0], []
+    W, H = page.rect.width, page.rect.height
+    key = hashlib.sha256(Path(pdf).read_bytes()).hexdigest()[:16]
+    for x0, y0, x1, y1 in e["nameBox"]:
+        if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1) or (x1 - x0) * (y1 - y0) > 0.03:
+            return False, "nameBox must be one line (<= 3 % of the page)"
+        for dpi in (300, 350, 450, 550, 650, 800):
+            f = cache / f"{key}-name-{x0}-{y0}-{x1}-{y1}-{dpi}.txt"
+            if not f.exists():
+                ensure_gpu()
+                png = page.get_pixmap(dpi=dpi, clip=pymupdf.Rect(W * x0, H * y0, W * x1, H * y1)).tobytes("png")
+                f.write_text(R._chat(R.OCR, R.OCR_PROMPT, image=png, num_predict=200).strip(), encoding="utf-8")
+            reads.append(norm(f.read_text(encoding="utf-8")))
+    full = sum(squash(name) in squash(t) for t in reads)
+    words = {w: sum(w in t for t in reads) for w in norm(name).split()}
+    return full >= 1 and all(c >= 2 for c in words.values()), f"full name {full}/{len(reads)} reads · words {words} · registry=match"
+
+
 def ocr(pdf, dpi, cache):
     key = hashlib.sha256(Path(pdf).read_bytes()).hexdigest()[:16]
     f = cache / f"{key}-{dpi}.txt" if cache else None
@@ -207,10 +328,18 @@ def checks(e, T, passes=None):
         add("agency.name", in_ocr or dotted or (reg and best_ratio(name, T) >= 0.85),
             f"{name} · OCR exact={in_ocr} · dotted-line fold={dotted} · registry={'match' if reg else 'not found'}")
     passes = passes or [T]
+    full_T = T
+    if e.get("type") == "trainee":  # Japanese numbers (0267-…) look Thai: read only the agency block
+        head = lambda t: re.split(r"องค์กรผู้?รับ", t, maxsplit=1)[0]  # noqa: E731
+        parts = [head(t) for t in passes]
+        T, passes_ph = "\n".join(parts), parts
+    else:
+        passes_ph = passes
     want, got = {re.sub(r"\D", "", p) for p in e["agency"].get("phones", [])}, phone_digits(T)
+    T = full_T
     # every entry phone must be read exactly by OCR (any pass); any OTHER agency-line number read in >=2 passes
     # that is not a 1-digit slip of an entry phone = a phone the entry missed -> HOLD
-    raw2 = seen_twice([phone_digits(t, raw=True) for t in passes])
+    raw2 = seen_twice([phone_digits(t, raw=True) for t in passes_ph])
     stray = sorted(g for g in raw2 if g[:len(g)] not in want and g[:10 if g[1] in "689" else 9] not in want
                    and not any(near(g, w) for w in want))
     add("agency.phones", want <= got and not stray, f"entry {sorted(want)} vs OCR {sorted(got)} · unexplained {stray}")
@@ -283,9 +412,11 @@ def table_counts(pdf, cache):
         return json.loads(f.read_text(encoding="utf-8"))
     import pymupdf
     ensure_gpu()
-    page = pymupdf.open(pdf)[0]
+    doc = pymupdf.open(pdf)
+    page = doc[1] if doc.page_count == 2 else doc[0]  # จต.2ข prints the table on page 2
     r = page.rect
-    png = page.get_pixmap(dpi=220, clip=pymupdf.Rect(0, r.height * 0.33, r.width, r.height * 0.8)).tobytes("png")
+    png = page.get_pixmap(dpi=220, clip=pymupdf.Rect(0, r.height * (0.05 if doc.page_count == 2 else 0.33), r.width,
+                                                       r.height * (0.5 if doc.page_count == 2 else 0.8))).tobytes("png")
     q = ('ภาพนี้คือตารางตำแหน่งงานจากหนังสืออนุญาต ตอบเป็น JSON {"rows":[{"title":"ตำแหน่ง","count":จำนวนคน}],"total":จำนวนคนรวม} '
          'count คือตัวเลขในคอลัมน์ "จำนวน (คน)" ของแถวนั้น (ไม่ใช่ลำดับที่ และไม่ใช่อัตราค่าจ้าง) '
          'total คือจำนวน "คน" รวมในแถว รวม (ไม่ใช่จำนวนตำแหน่ง) ถ้าตัวเลขช่องไหนอ่านไม่ได้ให้ใส่ null ห้ามเดา')
@@ -434,14 +565,19 @@ def main():
         out = {"verdict": "ENDED", "permit": e.get("permit"), "windowEnd": e["windowEnd"]}
         print(json.dumps(out, ensure_ascii=False) if a.json else f"ENDED {e.get('permit')} window ended {e['windowEnd']}")
         return 3
+    trainee = e.get("type") == "trainee"
+    if not trainee and "2ข" in re.sub(r"[\s.]", "", Path(a.pdf).name):
+        raise ValueError("จต.2ข permit needs type: trainee (its fee clause differs from จต.2)")
     passes, res = [], []
     for dpi in DPIS:  # first pass decides; later passes only add evidence for fields the first one missed
-        passes.append(norm(ocr(a.pdf, dpi, cache)))
-        res = checks(e, "\n".join(passes), passes)
+        passes.append(norm((ocr_trainee if trainee else ocr)(a.pdf, dpi, cache)))
+        res = checks(e, "\n".join(passes), passes) + (trainee_checks(e, "\n".join(passes), a.pdf) if trainee else [])
         if all(ok for _, ok, _ in res):
             break
     def full(ps):
         r = checks(e, "\n".join(ps), ps) + count_checks(e, table_counts(a.pdf, cache), "\n".join(ps))
+        if trainee:
+            r += trainee_checks(e, "\n".join(ps), a.pdf)
         if any(f.startswith("total (qwen") and ok for f, ok, _ in r):
             r = [(f, ok or f == "total", d) for f, ok, d in r]  # total confirmed by table read / รวม line
         return r
@@ -452,6 +588,9 @@ def main():
         res += cr
         if all(ok for _, ok, _ in cr):  # located crop read the total itself -> it stands in for the table/word read
             res = [(f, ok or f in ("total", "total (qwen table / Thai words)"), d) for f, ok, d in res]
+    if trainee and e.get("nameBox") and any(f == "agency.name" and not ok for f, ok, _ in res):
+        ok2, why = name_crop(e, "\n".join(passes), a.pdf, cache)
+        res = [(f, ok2, why) if f == "agency.name" else (f, ok, d) for f, ok, d in res]
     fails = [(f, d) for f, ok, d in res if not ok]
     # DOE listing fallback, count + sex ONLY: when the seal hides them on the scan, DOE's own listing title for
     # this exact PDF (watcher state.json: same permit, same sha256) may confirm them, e.g. 144/2569
