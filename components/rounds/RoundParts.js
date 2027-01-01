@@ -4,6 +4,7 @@ import TrackedLink from "@/components/TrackedLink";
 import { SiteIcon, jobIcon } from "@/components/brand/SiteArt";
 import { BadgeCheck, CalendarClock, FileText, Phone, ShieldAlert, ChevronRight } from "lucide-react";
 import { COUNTRIES, COST_LABEL, thaiDate, positionsLabel, headline } from "@/data/rounds";
+import { isTrainee, permitCode, TRAINEE_LABEL } from "@/utils/permitType";
 
 const TONE = {
   safe: "bg-safe-tint text-safe-ink",
@@ -119,6 +120,43 @@ export function costSummary(r) {
   })).filter((g) => g.items.length > 0);
 }
 
+/** A trainee's pay is not the headline figure alone: month 1 is an allowance, and insurance and housing come off every month after. */
+export function TraineePay({ r }) {
+  if (!isTrainee(r)) return null;
+  return (
+    <>
+      <p className="text-footnote text-label-2">ค่าจ้างตั้งแต่เดือนที่ 2 ก่อนหัก</p>
+      <ul className="mt-1 flex flex-col gap-0.5 text-footnote text-label tabular-nums">
+        {r.deduct && (
+          <li>
+            <span className="font-bold text-caution-ink">หักทุกเดือน</span> <span className="whitespace-nowrap">{r.deduct.baht}</span>
+          </li>
+        )}
+        {r.pay[1] && (
+          <li>
+            <span className="font-bold text-caution-ink">เดือนแรก</span> ได้เบี้ยเลี้ยง <span className="whitespace-nowrap">{splitBaht(r.pay[1].baht)[0]}</span>
+          </li>
+        )}
+      </ul>
+    </>
+  );
+}
+
+/** Heading + plain explanation for the trainee group, so nobody takes it for an ordinary job. */
+export function TraineeIntro({ id, count, places }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h2 id={id} className="text-title2 font-bold text-label tracking-tight">{TRAINEE_LABEL}</h2>
+      <p className="text-callout font-bold text-label tabular-nums">
+        {count} ใบอนุญาต · รวม {places.toLocaleString("th-TH")} อัตรา
+      </p>
+      <p className="text-callout text-label-2">
+        ไปตามโครงการฝึกปฏิบัติงานด้านเทคนิค ไม่ใช่งานจ้างทั่วไป เดือนแรกได้เบี้ยเลี้ยง เริ่มได้ค่าจ้างเดือนที่ 2 และบริษัทเรียกค่าบริการได้ไม่เกินอัตราที่กำหนด
+      </p>
+    </div>
+  );
+}
+
 /** Job-board card used in the /rounds grid and on country pages. The whole card opens the permit page. */
 export function RoundCard({ r, verdict }) {
   const c = COUNTRIES[r.country];
@@ -133,7 +171,7 @@ export function RoundCard({ r, verdict }) {
           <Flag code={r.country} size={16} />
           <span className="truncate">{c.name}</span>
         </p>
-        <span className="shrink-0 text-caption font-medium text-label-2 tabular-nums">จต.2 {r.permit}</span>
+        <span className="shrink-0 text-caption font-medium text-label-2 tabular-nums">{permitCode(r)} {r.permit}</span>
       </div>
 
       <div className="flex items-start gap-3">
@@ -151,6 +189,7 @@ export function RoundCard({ r, verdict }) {
             {bahtMain.replace(/บาท\/เดือน$/, "")}
             {bahtMain.endsWith("บาท/เดือน") && <span className="whitespace-nowrap">บาท/เดือน</span>}
           </p>
+          <TraineePay r={r} />
         </div>
       </div>
 
@@ -228,6 +267,32 @@ export function SimilarRounds({ from, rounds, sameCountry }) {
       </div>
     </section>
   );
+}
+
+/** จต.2ข only. The permit gives no amount, so neither do we. */
+function TraineeFeeNotice({ quote }) {
+  return (
+    <div className="rounded-2xl bg-caution-tint p-4 flex gap-3">
+      <ShieldAlert size={22} className="shrink-0 mt-0.5 text-caution-ink" aria-hidden="true" />
+      <div className="flex flex-col gap-2">
+        <p className="text-callout font-bold text-caution-ink">ใบนี้ให้บริษัทเรียกค่าบริการได้ แต่ไม่เกินอัตราที่กำหนด</p>
+        <ul className="flex flex-col gap-1 text-callout text-label">
+          <li>• เรียกล่วงหน้าได้ไม่เกิน 30 วันก่อนเดินทาง</li>
+          <li>• ต้องออกใบรับเงินให้ (แบบ จง. 37)</li>
+          <li>
+            • ใบอนุญาตไม่ได้บอกว่าอัตราเท่าไร ก่อนจ่าย โทรถามกรมการจัดหางาน{" "}
+            <a href="tel:1694" className="font-bold text-accent-ink underline underline-offset-2">1694</a>
+          </li>
+        </ul>
+        {quote && <p className="text-footnote text-label-2 pl-3 border-l-2 border-separator-strong">“{quote}” (ข้อ 3.2)</p>}
+      </div>
+    </div>
+  );
+}
+
+/** What the permit says about fees. The ban is only true for จต.2. */
+export function FeeNotice({ r }) {
+  return isTrainee(r) ? <TraineeFeeNotice quote={r.feeNote} /> : <FeeBanNotice text={r.feeBan} />;
 }
 
 export function FeeBanNotice({ text }) {

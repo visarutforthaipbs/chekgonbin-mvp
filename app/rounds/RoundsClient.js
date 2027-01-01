@@ -4,9 +4,10 @@ import { SiteGraphic } from "@/components/brand/SiteArt";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 import { activeRounds, checkEligibility, COUNTRIES, ROUNDS_UPDATED, thaiDate } from "@/data/rounds";
-import { RoundCard } from "@/components/rounds/RoundParts";
+import { RoundCard, TraineeIntro } from "@/components/rounds/RoundParts";
 import { trackEvent } from "@/utils/analytics";
 import { JOB_KINDS, jobKind } from "@/utils/jobKind";
+import { isTrainee, TRAINEE_LABEL } from "@/utils/permitType";
 
 const SEX_OPTIONS = [
   { value: "", label: "ไม่ระบุ" },
@@ -81,6 +82,7 @@ export default function RoundsClient() {
   const kindOptions = [
     { value: "", label: "ทุกแบบ" },
     ...JOB_KINDS.filter((k) => rounds.some((r) => jobKind(r) === k.value)),
+    ...(rounds.some(isTrainee) ? [{ value: "trainee", label: TRAINEE_LABEL }] : []),
   ];
   const wantedKind = pickedKind ?? urlKind;
   const kind = kindOptions.some((o) => o.value === wantedKind) ? wantedKind : "";
@@ -88,7 +90,7 @@ export default function RoundsClient() {
   const filtering = sex !== "" || age !== "";
   const results = useMemo(() => {
     const list = rounds
-      .filter((r) => (!country || r.country === country) && (!kind || jobKind(r) === kind))
+      .filter((r) => (!country || r.country === country) && (!kind || (kind === "trainee" ? isTrainee(r) : jobKind(r) === kind)))
       .map((r) => ({ r, verdict: filtering ? checkEligibility(r, { sex, age }) : null }));
     const order = { fit: 0, ask: 1, no: 2 };
     const by = {
@@ -100,7 +102,9 @@ export default function RoundsClient() {
 
   const shown = results.filter((x) => !x.verdict || x.verdict.status !== "no");
   const ruledOut = results.filter((x) => x.verdict && x.verdict.status === "no");
-  const places = shown.reduce((s, x) => s + x.r.total, 0);
+  const jobs = shown.filter((x) => !isTrainee(x.r));
+  const trainees = shown.filter((x) => isTrainee(x.r));
+  const sumPlaces = (list) => list.reduce((s, x) => s + x.r.total, 0);
 
   const onAge = (v) => {
     const clean = v.replace(/\D/g, "").slice(0, 2);
@@ -206,9 +210,16 @@ export default function RoundsClient() {
         <p className="text-callout font-bold text-label" aria-live="polite">
           {rounds.length === 0
             ? "ตอนนี้ไม่มีใบอนุญาตที่เราอ่านแล้วและยังอยู่ในช่วงรับสมัคร ใบใหม่จะขึ้นที่นี่หลังตรวจจากใบอนุญาตตัวจริง"
-            : shown.length > 0
-              ? `${shown.length} ใบอนุญาต · รวม ${places.toLocaleString("th-TH")} อัตรา${filtering ? " ที่ไม่ขัดกับเงื่อนไขของคุณ" : ""}`
-              : "ไม่มีใบอนุญาตที่ตรงกับเงื่อนไขของคุณในตอนนี้"}
+            : jobs.length > 0
+              ? `${jobs.length} ใบอนุญาต · รวม ${sumPlaces(jobs).toLocaleString("th-TH")} อัตรา${filtering ? " ที่ไม่ขัดกับเงื่อนไขของคุณ" : ""}`
+              : trainees.length > 0
+                ? `มีเฉพาะ${TRAINEE_LABEL} ${trainees.length} ใบอนุญาต`
+                : "ไม่มีใบอนุญาตที่ตรงกับเงื่อนไขของคุณในตอนนี้"}
+          {jobs.length > 0 && trainees.length > 0 && (
+            <a href="#trainee" className="flex min-h-11 items-center font-medium text-accent-ink underline underline-offset-2">
+              และ{TRAINEE_LABEL} {trainees.length} ใบอนุญาต ดูด้านล่าง
+            </a>
+          )}
         </p>
           {shown.length > 1 && (
             <label className="inline-flex items-center gap-2 text-footnote text-label-2">
@@ -234,11 +245,24 @@ export default function RoundsClient() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
-          {shown.map(({ r, verdict }) => (
-            <RoundCard key={r.slug} r={r} verdict={verdict} />
-          ))}
-        </div>
+        {jobs.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+            {jobs.map(({ r, verdict }) => (
+              <RoundCard key={r.slug} r={r} verdict={verdict} />
+            ))}
+          </div>
+        )}
+
+        {trainees.length > 0 && (
+          <section id="trainee" aria-labelledby="trainee-h" className="scroll-mt-20 flex flex-col gap-4 pt-4">
+            <TraineeIntro id="trainee-h" count={trainees.length} places={sumPlaces(trainees)} />
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+              {trainees.map(({ r, verdict }) => (
+                <RoundCard key={r.slug} r={r} verdict={verdict} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {ruledOut.length > 0 && (
           <details className="card overflow-hidden">

@@ -3,6 +3,7 @@ import { ChevronRight, PhoneCall } from "lucide-react";
 import { COUNTRIES } from "@/data/countries";
 import { COUNTRIES as ROUND_COUNTRIES, activeRounds, headline, thaiDate } from "@/data/rounds";
 import { splitBaht } from "@/components/rounds/RoundParts";
+import { isTrainee, TRAINEE_LABEL } from "@/utils/permitType";
 import Flag from "@/components/brand/Flag";
 import { SiteGraphic, SiteIcon, jobIcon } from "@/components/brand/SiteArt";
 
@@ -100,6 +101,7 @@ export default function HomeHero() {
                   {headline(r)}
                 </span>
                 <span className="text-callout text-label tabular-nums">{splitBaht(r.pay[0].baht)[0]}</span>
+                {isTrainee(r) && <span className="text-footnote font-bold text-caution-ink">{TRAINEE_LABEL} · ค่าจ้างตั้งแต่เดือนที่ 2 ก่อนหัก</span>}
                 <span className="text-footnote text-label-2">
                   ใบอนุญาตให้รับสมัครได้ถึง <span className="whitespace-nowrap">{thaiDate(r.windowEnd)}</span>{" "}
                   <span className="whitespace-nowrap">อาจปิดก่อนหากเต็ม</span>

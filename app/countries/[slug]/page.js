@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { COUNTRIES, STAGES, getCountry, COUNTRIES_UPDATED, COSTS } from "@/data/countries";
 import { ROUNDS, activeRounds, thaiDate } from "@/data/rounds";
-import { RoundCard } from "@/components/rounds/RoundParts";
+import { RoundCard, TraineeIntro } from "@/components/rounds/RoundParts";
+import { isTrainee, TRAINEE_LABEL } from "@/utils/permitType";
 import { HotlineCard, FundCard, ShareRow, EmptyTab } from "@/components/journey/Parts";
 import Flag from "@/components/brand/Flag";
 import { SiteIcon } from "@/components/brand/SiteArt";
@@ -90,9 +91,15 @@ export default async function CountryPage({ params }) {
   const rounds = activeRounds()
     .filter((r) => r.country === c.code)
     .sort((a, b) => a.windowEnd.localeCompare(b.windowEnd));
-  const first = rounds.length > 4 ? rounds.slice(0, 3) : rounds;
-  const rest = rounds.slice(first.length);
-  const tabs = [...(rounds.length > 0 ? [{ id: "jobs", label: `งานตอนนี้ (${rounds.length})` }] : []), ...STAGES.filter((s) => s.ready !== false)];
+  const jobs = rounds.filter((r) => !isTrainee(r));
+  const trainees = rounds.filter(isTrainee);
+  const first = jobs.length > 4 ? jobs.slice(0, 3) : jobs;
+  const rest = jobs.slice(first.length);
+  const tabs = [
+    ...(jobs.length > 0 ? [{ id: "jobs", label: `งานตอนนี้ (${jobs.length})` }] : []),
+    ...(trainees.length > 0 ? [{ id: "trainee", label: `${TRAINEE_LABEL} (${trainees.length})` }] : []),
+    ...STAGES.filter((s) => s.ready !== false),
+  ];
   const shareTitle = `ไปทำงาน${c.name} ดูทั้งเส้นทางก่อนโอนเงิน — Thai Migrant Watch`;
 
   return (
@@ -132,9 +139,9 @@ export default async function CountryPage({ params }) {
         <div className="hidden md:block" aria-hidden="true" />
         <div className="flex flex-col gap-12">
           {/* งานมีใบอนุญาตตอนนี้ — first, because it is what most visitors came for */}
-          {rounds.length > 0 && (
+          {jobs.length > 0 && (
             <section id="jobs" aria-labelledby="jobs-h" className="scroll-mt-32 flex flex-col gap-4">
-              <h2 id="jobs-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="check-permit" size={40} /><span>งานมีใบอนุญาตตอนนี้ ({rounds.length})</span></h2>
+              <h2 id="jobs-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="check-permit" size={40} /><span>งานมีใบอนุญาตตอนนี้ ({jobs.length})</span></h2>
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {first.map((r) => (
                   <li key={r.slug}>
@@ -157,6 +164,19 @@ export default async function CountryPage({ params }) {
                   </ul>
                 </details>
               )}
+            </section>
+          )}
+
+          {trainees.length > 0 && (
+            <section id="trainee" aria-labelledby="trainee-h" className="scroll-mt-32 flex flex-col gap-4">
+              <TraineeIntro id="trainee-h" count={trainees.length} places={trainees.reduce((s, r) => s + r.total, 0)} />
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {trainees.map((r) => (
+                  <li key={r.slug}>
+                    <RoundCard r={r} />
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
@@ -188,9 +208,16 @@ export default async function CountryPage({ params }) {
           <section id="pay" aria-labelledby="pay-h" className="scroll-mt-32 flex flex-col gap-4">
             <h2 id="pay-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="step-pay" size={40} /><span>เช็กก่อนจ่าย</span></h2>
             <blockquote className="rounded-[16px] bg-surface-2 p-5 text-body text-label">
-              ใบอนุญาตจัดหางานทุกฉบับพิมพ์ไว้ว่า “ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน”
+              ใบอนุญาตรับสมัครงานทั่วไป (จต.2) เขียนไว้ว่า “ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน”
               <span className="block mt-1 text-footnote text-label-2">ค่าเดินทางที่คนงานออกเอง (เช่น ตั๋วเครื่องบิน) เป็นคนละเรื่องกัน — ดูในใบอนุญาตแต่ละฉบับ</span>
             </blockquote>
+            {c.code === "JP" && (
+              <p className="rounded-[16px] bg-caution-tint p-5 text-body text-label">
+                <span className="font-bold text-caution-ink">ใบอนุญาตฝึกงานญี่ปุ่น (จต.2ข) ไม่เหมือนกัน</span> บริษัทเรียกค่าบริการได้ไม่เกินอัตราที่กำหนด
+                ล่วงหน้าไม่เกิน 30 วันก่อนเดินทาง และต้องออกใบรับเงิน ก่อนจ่าย โทรถามอัตราที่{" "}
+                <a href="tel:1694" className="font-bold text-accent-ink underline underline-offset-2">1694</a>
+              </p>
+            )}
             <div className="inset-list">
               <p className="px-5 pt-4 pb-1 text-headline font-bold text-label">ถ้ามีคนเรียกค่าสมัครหรือค่าบริการ — เก็บหลักฐานก่อน</p>
               {["สลิปโอนเงิน / หลักฐานการจ่าย", "แชตทั้งหมด (LINE, Messenger) — แคปหน้าจอ", "ชื่อเพจ / ลิงก์ / เบอร์ที่ติดต่อมา", "สัญญาหรือเอกสารที่ให้เซ็น", "สำเนาบัตรประชาชน/พาสปอร์ตที่ส่งให้เขา"].map((t) => (

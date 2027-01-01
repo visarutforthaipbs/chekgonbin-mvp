@@ -29,6 +29,18 @@ for (const r of ROUNDS) for (const s of similarOpen(r, open)) {
   assert.ok(!(r.sex === "male" && s.sex === "female") && !(r.sex === "female" && s.sex === "male"), r.slug);
 }
 assert.deepEqual(similarOpen(g("156-2569"), []), []);
+// Trainee permits (จต.2ข): own code, own fee rule, never offered as "similar" to an ordinary job or the reverse.
+const { isTrainee, permitCode } = await load("../utils/permitType.js");
+const trainee = (slug, title) => ({ ...g("156-2569"), slug, type: "trainee", country: "JP", sex: null, windowEnd: "2027-02-20", industry: null, positions: [{ title, count: 3 }] });
+const care = trainee("t-care", "งานบริบาล");
+const clean = trainee("t-clean", "งานทำความสะอาดอาคาร");
+for (const t of [care, clean]) {
+  assert.equal(jobKind(t), "service");
+  assert.equal(permitCode(t), "จต.2ข");
+}
+assert.equal(permitCode(g("156-2569")), "จต.2");
+assert.deepEqual(similarOpen(care, [...open.filter((r) => !isTrainee(r)), clean]).map((r) => r.slug), ["t-clean"]);
+for (const r of ROUNDS.filter((x) => !isTrainee(x))) assert.ok(!similarOpen(r, [...open, care, clean]).some(isTrainee), r.slug);
 // Companies that left the DOE list.
 const { droppedBefore } = await load("../utils/agencyListing.js");
 const now = "2027-01-01T02:46:10+00:00";

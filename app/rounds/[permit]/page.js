@@ -5,7 +5,8 @@ import TrackedLink from "@/components/TrackedLink";
 import { similarOpen } from "@/utils/jobKind";
 import { ChevronLeft, Users, Banknote, Briefcase, Phone } from "lucide-react";
 import { ROUNDS, COUNTRIES, getRound, thaiDate, headline, todayBangkok, activeRounds } from "@/data/rounds";
-import { CostList, WindowLine, FeeBanNotice, SourceLink, AgencyBlock, SimilarRounds, sexText, ageText, sexShort, ageShort, splitBaht, publicVerified, Chip } from "@/components/rounds/RoundParts";
+import { CostList, WindowLine, FeeNotice, TraineePay, SourceLink, AgencyBlock, SimilarRounds, sexText, ageText, sexShort, ageShort, splitBaht, publicVerified, Chip } from "@/components/rounds/RoundParts";
+import { isTrainee, permitCode, TRAINEE_LABEL } from "@/utils/permitType";
 
 // Re-render daily so permits whose window has ended drop off without a deploy.
 export const revalidate = 86400;
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }) {
   const r = getRound(permit);
   if (!r) return {};
   const c = COUNTRIES[r.country];
-  const title = `${c.name} ${headline(r)} ${r.total.toLocaleString("th-TH")} อัตรา (จต.2 ${r.permit}) | Thai Migrant Watch`;
-  const description = `${sexText(r)} · อายุ: ${ageText(r)} · ${r.pay[0].main} · บริษัท ${r.agency.name} (${r.agency.license}) · ใบอนุญาตให้รับสมัครได้ถึง ${thaiDate(r.windowEnd)} อาจปิดก่อนหากเต็ม`;
+  const title = `${isTrainee(r) ? TRAINEE_LABEL : c.name} ${headline(r)} ${r.total.toLocaleString("th-TH")} อัตรา (${permitCode(r)} ${r.permit}) | Thai Migrant Watch`;
+  const description = `${sexText(r)} · อายุ: ${ageText(r)} · ${isTrainee(r) ? "ค่าจ้างตั้งแต่เดือนที่ 2 ก่อนหัก " : ""}${r.pay[0].main} · บริษัท ${r.agency.name} (${r.agency.license}) · ใบอนุญาตให้รับสมัครได้ถึง ${thaiDate(r.windowEnd)} อาจปิดก่อนหากเต็ม`;
   return {
     title,
     description,
@@ -59,14 +60,18 @@ export default async function RoundPage({ params }) {
 
         <header className="flex flex-col gap-2">
           <p className="text-footnote font-bold text-label-2">
-            <Flag code={r.country} size={14} className="align-[-2px] mr-1" /> {c.name} · หนังสืออนุญาตให้รับสมัครคนหางาน จต.2 {r.permit}
+            <Flag code={r.country} size={14} className="align-[-2px] mr-1" /> {isTrainee(r) ? TRAINEE_LABEL : c.name} · หนังสืออนุญาตให้รับสมัครคนหางาน {permitCode(r)} {r.permit}
           </p>
           <h1 className="text-title1 md:text-large font-bold text-label tracking-tight">
             {headline(r)} <span className="whitespace-nowrap">{r.total.toLocaleString("th-TH")} อัตรา</span>
           </h1>
           <p className="text-body text-label-2">
             นายจ้าง {r.employer} ({r.employerPlace}){r.industry ? ` · ${r.industry}` : ""}
+            {r.receiver && <span className="block">องค์กรผู้รับในญี่ปุ่น {r.receiver}</span>}
           </p>
+          {isTrainee(r) && (
+            <p className="text-callout text-label">ไปตามโครงการฝึกปฏิบัติงานด้านเทคนิค ไม่ใช่งานจ้างทั่วไป</p>
+          )}
           {ended ? (
             <p className="rounded-lg bg-danger-tint text-danger-ink px-3 py-2 text-callout font-bold">
               ช่วงที่ใบอนุญาตให้รับสมัครสิ้นสุดแล้วเมื่อ {thaiDate(r.windowEnd)}
@@ -83,6 +88,7 @@ export default async function RoundPage({ params }) {
             <p className="text-footnote font-bold text-label-2">ค่าจ้างตามใบอนุญาต</p>
             <p className="text-title2 font-bold text-label tabular-nums text-balance">{splitBaht(r.pay[0].baht)[0]}</p>
             <p className="text-footnote text-label-2 tabular-nums">{r.pay[0].main}</p>
+            <TraineePay r={r} />
           </div>
           <div className="flex flex-wrap gap-1.5">
             <Chip icon={Users}>{r.total.toLocaleString("th-TH")} คน</Chip>
@@ -97,7 +103,7 @@ export default async function RoundPage({ params }) {
           )}
         </div>
 
-        <FeeBanNotice text={r.feeBan} />
+        <FeeNotice r={r} />
 
         <Section title="ตำแหน่งและจำนวน" icon={Users}>
           <ul className="inset-list">
@@ -133,6 +139,14 @@ export default async function RoundPage({ params }) {
                 {p.note && <span className="text-footnote text-label-2">{p.note}</span>}
               </li>
             ))}
+            {r.deduct && (
+              <li className="flex flex-col gap-0.5">
+                <span className="text-footnote font-bold text-caution-ink">หักทุกเดือน</span>
+                <span className="text-callout font-bold text-label">{r.deduct.main}</span>
+                <span className="text-footnote text-label-2">{r.deduct.baht}</span>
+                {r.deduct.note && <span className="text-footnote text-label-2">{r.deduct.note}</span>}
+              </li>
+            )}
           </ul>
           {r.payNote && <p className="text-footnote text-caution-ink bg-caution-tint rounded-lg px-3 py-2">{r.payNote}</p>}
         </Section>
@@ -160,7 +174,7 @@ export default async function RoundPage({ params }) {
         <section className="flex flex-col gap-2">
           <SourceLink r={r} />
           <p className="text-caption text-label-2 px-1">
-            ที่มา: หนังสืออนุญาต จต.2 {r.permit} ลงวันที่ {thaiDate(r.issued)} · {publicVerified(r.verified)}
+            ที่มา: หนังสืออนุญาต {permitCode(r)} {r.permit} ลงวันที่ {thaiDate(r.issued)} · {publicVerified(r.verified)}
           </p>
         </section>
       </div>

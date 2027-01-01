@@ -25,7 +25,7 @@ export function SiteGraphic({ name, sizes = "(min-width: 768px) 420px, 80vw", cl
 const JOB_BY_TITLE = [
   [/ขับรถ/, "job-driver"],
   [/นวด|สปา/, "job-massage-spa"],
-  [/แม่บ้าน|งานบ้าน/, "job-housekeeping"],
+  [/แม่บ้าน|งานบ้าน|ทำความสะอาด/, "job-housekeeping"],
 ];
 const JOB_BY_INDUSTRY = [
   [/ก่อสร้าง/, "job-construction"],
