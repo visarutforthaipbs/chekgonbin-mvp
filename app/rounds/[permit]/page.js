@@ -66,7 +66,7 @@ export default async function RoundPage({ params }) {
             {headline(r)} <span className="whitespace-nowrap">{r.total.toLocaleString("th-TH")} อัตรา</span>
           </h1>
           <p className="text-body text-label-2">
-            นายจ้าง {r.employer} ({r.employerPlace}){r.industry ? ` · ${r.industry}` : ""}
+            นายจ้าง {r.employer}{r.employerPlace ? ` (${r.employerPlace})` : ""}{r.industry ? ` · ${r.industry}` : ""}
             {r.receiver && <span className="block">องค์กรผู้รับในญี่ปุ่น {r.receiver}</span>}
           </p>
           {isTrainee(r) && (
