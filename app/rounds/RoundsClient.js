@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { activeRounds, checkEligibility, COUNTRIES, ROUNDS_UPDATED, thaiDate } from "@/data/rounds";
 import { RoundCard } from "@/components/rounds/RoundParts";
 import { trackEvent } from "@/utils/analytics";
+import { JOB_KINDS, jobKind } from "@/utils/jobKind";
 
 const SEX_OPTIONS = [
   { value: "", label: "ไม่ระบุ" },
@@ -46,15 +47,25 @@ function Segmented({ label, options, value, onChange, name, scroll = false }) {
   );
 }
 
-// ?country=SA preselects a country (links from the home page). Read on the client so the page stays static.
+// ?country=SA&kind=general preselects the filters (shared links, links from other pages). Read on the client so the page stays static.
 const noSubscribe = () => () => {};
 const countryFromUrl = () => new URLSearchParams(window.location.search).get("country") || "";
+const kindFromUrl = () => new URLSearchParams(window.location.search).get("kind") || "";
+
+// Keep the address in step, so a refresh or a shared link shows the same list.
+// Called on the prototype because Google Analytics wraps history.replaceState and would count a page view per tap.
+function syncUrl(country, kind) {
+  const q = new URLSearchParams({ ...(country && { country }), ...(kind && { kind }) }).toString();
+  History.prototype.replaceState.call(window.history, window.history.state, "", q ? `/rounds?${q}` : "/rounds");
+}
 
 export default function RoundsClient() {
   const [sex, setSex] = useState("");
   const [age, setAge] = useState("");
   const [pickedCountry, setCountry] = useState(null);
   const urlCountry = useSyncExternalStore(noSubscribe, countryFromUrl, () => "");
+  const [pickedKind, setKind] = useState(null);
+  const urlKind = useSyncExternalStore(noSubscribe, kindFromUrl, () => "");
   const [sort, setSort] = useState("end");
   const [eligOpen, setEligOpen] = useState(false);
 
@@ -67,10 +78,17 @@ export default function RoundsClient() {
   const wanted = pickedCountry ?? urlCountry;
   const country = countryOptions.some((o) => o.value === wanted) ? wanted : "";
 
+  const kindOptions = [
+    { value: "", label: "ทุกแบบ" },
+    ...JOB_KINDS.filter((k) => rounds.some((r) => jobKind(r) === k.value)),
+  ];
+  const wantedKind = pickedKind ?? urlKind;
+  const kind = kindOptions.some((o) => o.value === wantedKind) ? wantedKind : "";
+
   const filtering = sex !== "" || age !== "";
   const results = useMemo(() => {
     const list = rounds
-      .filter((r) => !country || r.country === country)
+      .filter((r) => (!country || r.country === country) && (!kind || jobKind(r) === kind))
       .map((r) => ({ r, verdict: filtering ? checkEligibility(r, { sex, age }) : null }));
     const order = { fit: 0, ask: 1, no: 2 };
     const by = {
@@ -78,7 +96,7 @@ export default function RoundsClient() {
       places: (a, b) => b.r.total - a.r.total,
     }[sort];
     return [...list].sort((a, b) => (filtering ? order[a.verdict.status] - order[b.verdict.status] : 0) || by(a, b));
-  }, [rounds, country, sex, age, filtering, sort]);
+  }, [rounds, country, kind, sex, age, filtering, sort]);
 
   const shown = results.filter((x) => !x.verdict || x.verdict.status !== "no");
   const ruledOut = results.filter((x) => x.verdict && x.verdict.status === "no");
@@ -113,10 +131,23 @@ export default function RoundsClient() {
             value={country}
             onChange={(v) => {
               setCountry(v);
-              // Keep the address in step, so a refresh or a shared link shows the same country.
-              // Called on the prototype because Google Analytics wraps history.replaceState and would count a page view per tap.
-              History.prototype.replaceState.call(window.history, window.history.state, "", v ? `/rounds?country=${v}` : "/rounds");
+              syncUrl(v, kind);
               track("country", v || "all");
+            }}
+          />
+        )}
+
+        {kindOptions.length > 2 && (
+          <Segmented
+            scroll
+            label="ลักษณะงาน"
+            name="kind"
+            options={kindOptions}
+            value={kind}
+            onChange={(v) => {
+              setKind(v);
+              syncUrl(country, v);
+              track("kind", v || "all");
             }}
           />
         )}

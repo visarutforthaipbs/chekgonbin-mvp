@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 import { NextResponse } from "next/server";
+import { ilikeFilter, suggestAgencies } from "@/utils/agencyMatch";
 
 function normalizeCompanySearch(text) {
   if (!text || typeof text !== "string") return "";
@@ -23,7 +24,7 @@ function toLooseLikePattern(text) {
 }
 
 function buildAgencySearchFilters(rawQuery) {
-  const raw = (rawQuery || "").trim();
+  const raw = (rawQuery || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
   const normalized = normalizeCompanySearch(raw);
   const loose = toLooseLikePattern(normalized);
   const filters = new Set();
@@ -31,20 +32,20 @@ function buildAgencySearchFilters(rawQuery) {
   const addTerm = (value) => {
     const v = (value || "").trim();
     if (!v) return;
-    filters.add(`name_th.ilike.%${v}%`);
-    filters.add(`name_en.ilike.%${v}%`);
+    filters.add(ilikeFilter("name_th", `%${v}%`));
+    filters.add(ilikeFilter("name_en", `%${v}%`));
   };
 
   addTerm(raw);
   addTerm(normalized);
 
   if (loose) {
-    filters.add(`name_th.ilike.%${loose}%`);
-    filters.add(`name_en.ilike.%${loose}%`);
+    filters.add(ilikeFilter("name_th", `%${loose}%`));
+    filters.add(ilikeFilter("name_en", `%${loose}%`));
   }
 
   // Keep license lookup direct and simple.
-  if (raw) filters.add(`license_no.ilike.%${raw}%`);
+  if (raw) filters.add(ilikeFilter("license_no", `%${raw}%`));
 
   return [...filters].join(",");
 }
@@ -84,5 +85,12 @@ export async function GET(request) {
   ]);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json({ data: data ?? [], total: count ?? 0, page, limit, last_updated: lastRow?.scraped_at ?? null });
+  // Nothing matched: offer registered names with a close spelling. The reader compares and decides.
+  let suggestions = [];
+  if (q && count === 0) {
+    const { data: names } = await supabase.from("agencies").select("juristic_id, name_th, name_en, license_no, province, phone");
+    suggestions = suggestAgencies(q, names ?? []);
+  }
+
+  return NextResponse.json({ suggestions, data: data ?? [], total: count ?? 0, page, limit, last_updated: lastRow?.scraped_at ?? null });
 }

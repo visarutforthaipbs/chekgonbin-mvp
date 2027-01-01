@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 import { getClientIp, isRateLimited } from "@/utils/request";
 import { NextResponse } from "next/server";
+import { ilikeFilter } from "@/utils/agencyMatch";
 
 function normalizeText(text) {
   if (!text || typeof text !== "string") return "";
@@ -140,15 +141,15 @@ export async function POST(request) {
         const canonicalInput = canonicalizeCompanyName(agencyName);
         const looseCorePattern = toLooseLikePattern(normalizedCoreName);
         const orFilters = [
-          `name_th.ilike.%${normalizedCoreName}%`,
-          `name_en.ilike.%${normalizedCoreName}%`,
-          `name_th.ilike.%${agencyName}%`,
-          `name_en.ilike.%${agencyName}%`,
+          ilikeFilter("name_th", `%${normalizedCoreName}%`),
+          ilikeFilter("name_en", `%${normalizedCoreName}%`),
+          ilikeFilter("name_th", `%${agencyName}%`),
+          ilikeFilter("name_en", `%${agencyName}%`),
         ];
 
         if (looseCorePattern) {
-          orFilters.push(`name_th.ilike.%${looseCorePattern}%`);
-          orFilters.push(`name_en.ilike.%${looseCorePattern}%`);
+          orFilters.push(ilikeFilter("name_th", `%${looseCorePattern}%`));
+          orFilters.push(ilikeFilter("name_en", `%${looseCorePattern}%`));
         }
 
         const { data: wlMatches } = await supabase

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { trackEvent } from "@/utils/analytics";
 import ScamNotice from "@/components/ScamNotice";
+import AgencySuggestions from "@/components/AgencySuggestions";
 import { parsePhones } from "@/utils/phone";
 import {
   Search,
@@ -265,6 +266,7 @@ export default function AgenciesClient() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const [dbTotal, setDbTotal] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -291,6 +293,7 @@ export default function AgenciesClient() {
         const json = await res.json();
         if (!mounted) return;
         setResults(json.data ?? []);
+        setSuggestions(json.suggestions ?? []);
         const totalCount = json.total ?? 0;
         setTotalResults(totalCount);
         if (!debouncedQuery) setDbTotal(totalCount);
@@ -390,6 +393,14 @@ export default function AgenciesClient() {
           <div className="card p-8 flex flex-col items-center text-center gap-3">
             <SearchX size={36} className="text-label-3" aria-hidden="true" />
             <p className="text-headline font-bold text-label">ไม่พบ “{debouncedQuery}” ในรายชื่อที่ได้รับอนุญาต</p>
+            <AgencySuggestions
+              agencies={suggestions}
+              className="w-full my-1"
+              onPick={(a) => {
+                trackEvent("agency_suggestion_click", { place: "agencies" });
+                setQuery(a.name_th);
+              }}
+            />
             <p className="text-callout text-label-2 max-w-md">
               ลองพิมพ์เฉพาะชื่อหลัก (ไม่ต้องใส่ “บริษัทจัดหางาน” หรือ “จำกัด”) ถ้ายังไม่พบ
               บริษัทนี้อาจไม่ได้รับอนุญาตจัดส่งคนไปทำงานต่างประเทศ

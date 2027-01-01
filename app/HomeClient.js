@@ -6,6 +6,7 @@ import Link from "next/link";
 import { trackEvent } from "@/utils/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import ScamNotice from "@/components/ScamNotice";
+import AgencySuggestions from "@/components/AgencySuggestions";
 import { parsePhones } from "@/utils/phone";
 import {
   Building2,
@@ -201,6 +202,7 @@ export default function Home() {
         if (response.ok) {
           const res = await response.json();
           setSuggestions((res.data || []).slice(0, 6));
+          setRecoverySuggestions(res.suggestions || []);
           setActiveIndex(-1);
           setShowSuggestions(true);
         }
@@ -339,42 +341,6 @@ export default function Home() {
   const shouldShowPrecheck = agencyQuery.length >= 2;
   const noWhitelistMatchYet =
     shouldShowPrecheck && !isSearchingSuggestions && !selectedAgency && suggestions.length === 0;
-
-  useEffect(() => {
-    const query = agencyQuery;
-    if (!noWhitelistMatchYet || query.length < 4) {
-      queueMicrotask(() => setRecoverySuggestions([]));
-      return;
-    }
-
-    const reducedQuery = query
-      .toLowerCase()
-      .replace(/บริษัทจัดหางาน/g, "")
-      .replace(/บริษัท/g, "")
-      .replace(/จำกัด/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!reducedQuery || reducedQuery === query.toLowerCase()) {
-      queueMicrotask(() => setRecoverySuggestions([]));
-      return;
-    }
-
-    let mounted = true;
-    fetch(`/api/agencies?q=${encodeURIComponent(reducedQuery)}&page=1`)
-      .then((r) => (r.ok ? r.json() : { data: [] }))
-      .then((json) => {
-        if (!mounted) return;
-        setRecoverySuggestions((json.data || []).slice(0, 3));
-      })
-      .catch(() => {
-        if (mounted) setRecoverySuggestions([]);
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, [noWhitelistMatchYet, agencyQuery]);
 
   // Pre-check status: icon + text + color (never color alone).
   let precheck = { tone: "text-label-2", Icon: null, text: "พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อค้นในรายชื่อบริษัทที่ได้รับอนุญาต" };
@@ -532,26 +498,13 @@ export default function Home() {
               {/* Not found → recovery, not a dead end */}
               {noWhitelistMatchYet && (
                 <div className="mt-1 flex flex-col gap-3">
-                  {recoverySuggestions.length > 0 && (
-                    <div className="flex flex-col gap-2">
-                      <p className="text-footnote font-bold text-label-2">หรือหมายถึง</p>
-                      <div className="inset-list">
-                        {recoverySuggestions.map((agency) => (
-                          <button
-                            key={`recovery-${agency.juristic_id || agency.license_no || agency.name_th}`}
-                            type="button"
-                            onClick={() => handleSelectSuggestion(agency)}
-                            className="w-full text-left px-4 py-3 min-h-11 hover:bg-fill transition-colors flex flex-col"
-                          >
-                            <span className="text-callout font-bold text-label">{agency.name_th}</span>
-                            {agency.license_no && (
-                              <span className="text-footnote text-label-2">ใบอนุญาต {agency.license_no}</span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <AgencySuggestions
+                    agencies={recoverySuggestions}
+                    onPick={(a) => {
+                      trackEvent("agency_suggestion_click", { place: "home" });
+                      handleSelectSuggestion(a);
+                    }}
+                  />
                   <p className="text-footnote text-label-2">
                     ชื่อที่ไม่อยู่ในรายชื่อไม่ได้แปลว่าเป็นมิจฉาชีพเสมอไป ลองสะกดใหม่ หรือ{" "}
                     <Link href={`/agencies?q=${encodeURIComponent(agencyQuery)}`} className="text-accent-ink font-medium underline underline-offset-2">

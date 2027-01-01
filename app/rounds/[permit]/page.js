@@ -1,9 +1,11 @@
 import Link from "next/link";
 import Flag from "@/components/brand/Flag";
 import { notFound } from "next/navigation";
+import TrackedLink from "@/components/TrackedLink";
+import { similarOpen } from "@/utils/jobKind";
 import { ChevronLeft, Users, Banknote, Briefcase, Phone } from "lucide-react";
-import { ROUNDS, COUNTRIES, getRound, thaiDate, headline, todayBangkok } from "@/data/rounds";
-import { CostList, WindowLine, FeeBanNotice, SourceLink, AgencyBlock, sexText, ageText, sexShort, ageShort, splitBaht, publicVerified, Chip } from "@/components/rounds/RoundParts";
+import { ROUNDS, COUNTRIES, getRound, thaiDate, headline, todayBangkok, activeRounds } from "@/data/rounds";
+import { CostList, WindowLine, FeeBanNotice, SourceLink, AgencyBlock, SimilarRounds, sexText, ageText, sexShort, ageShort, splitBaht, publicVerified, Chip } from "@/components/rounds/RoundParts";
 
 // Re-render daily so permits whose window has ended drop off without a deploy.
 export const revalidate = 86400;
@@ -45,6 +47,7 @@ export default async function RoundPage({ params }) {
   if (!r) notFound();
   const c = COUNTRIES[r.country];
   const ended = r.windowEnd < todayBangkok();
+  const open = ended ? activeRounds() : [];
 
   return (
     <div className="w-full flex flex-col items-center">
@@ -73,6 +76,8 @@ export default async function RoundPage({ params }) {
           )}
         </header>
 
+        {ended && <SimilarRounds from={r} rounds={similarOpen(r, open)} sameCountry={open.filter((o) => o.country === r.country).length} />}
+
         <div className="card p-4 md:p-5 flex flex-col gap-3">
           <div className="flex flex-col gap-0.5">
             <p className="text-footnote font-bold text-label-2">ค่าจ้างตามใบอนุญาต</p>
@@ -85,10 +90,10 @@ export default async function RoundPage({ params }) {
             <Chip>{ageShort(r)}</Chip>
           </div>
           {!ended && (
-            <a href="#agency" className="btn btn-prominent btn-lg w-full">
+            <TrackedLink href="#agency" event="permit_contact_jump" params={{ permit: r.slug, country: r.country }} className="btn btn-prominent btn-lg w-full">
               <Phone size={20} aria-hidden="true" />
               ติดต่อบริษัทที่ได้รับอนุญาต
-            </a>
+            </TrackedLink>
           )}
         </div>
 

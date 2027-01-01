@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Flag from "@/components/brand/Flag";
+import TrackedLink from "@/components/TrackedLink";
 import { SiteIcon, jobIcon } from "@/components/brand/SiteArt";
 import { BadgeCheck, CalendarClock, FileText, Phone, ShieldAlert, ChevronRight } from "lucide-react";
 import { COUNTRIES, COST_LABEL, thaiDate, positionsLabel, headline } from "@/data/rounds";
@@ -187,6 +188,48 @@ export function RoundCard({ r, verdict }) {
   );
 }
 
+/** Shown on a permit whose window has ended: the closest permits that are still within theirs. */
+export function SimilarRounds({ from, rounds, sameCountry }) {
+  const country = COUNTRIES[from.country].name;
+  return (
+    <section aria-labelledby="similar-heading" className="card overflow-hidden">
+      <h2 id="similar-heading" className="px-4 md:px-5 pt-4 pb-2 text-headline font-bold text-label">
+        {rounds.length > 0 ? "งานใกล้เคียงที่ยังอยู่ในช่วงรับสมัคร" : "ตอนนี้ไม่มีงานใกล้เคียงที่อยู่ในช่วงรับสมัคร"}
+      </h2>
+      <ul className="divide-y divide-separator">
+        {rounds.map((r) => (
+          <li key={r.slug}>
+            <TrackedLink
+              href={`/rounds/${r.slug}`}
+              event="similar_permit_click"
+              params={{ from: from.slug, to: r.slug }}
+              className="min-h-14 px-4 md:px-5 py-3 flex items-center gap-3 hover:bg-fill transition-colors"
+            >
+              <SiteIcon name={jobIcon(r)} size={44} />
+              <span className="flex-1 min-w-0 flex flex-col">
+                <span className="text-callout font-bold text-label">{headline(r)}</span>
+                <span className="text-callout text-label tabular-nums">{splitBaht(r.pay[0].baht)[0]}</span>
+                <span className="text-footnote text-label-2">
+                  <Flag code={r.country} size={12} className="align-[-1px] mr-1" />
+                  {COUNTRIES[r.country].name}
+                  {r.industry ? ` · ${r.industry}` : ""} · <span className="whitespace-nowrap">{r.total.toLocaleString("th-TH")} อัตรา</span> ·{" "}
+                  <span className="whitespace-nowrap">ถึง {thaiDate(r.windowEnd)}</span> <span className="whitespace-nowrap">อาจปิดก่อนหากเต็ม</span>
+                </span>
+              </span>
+              <ChevronRight size={20} className="shrink-0 text-accent-ink" aria-hidden="true" />
+            </TrackedLink>
+          </li>
+        ))}
+      </ul>
+      <div className="p-3 md:px-5 border-t border-separator">
+        <Link href={sameCountry > 0 ? `/rounds?country=${from.country}` : "/rounds"} className="btn btn-tinted w-full">
+          {sameCountry > 0 ? `ดูงาน${country}ทั้งหมด ${sameCountry} ใบอนุญาต` : "ดูงานมีใบอนุญาตทั้งหมด"}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export function FeeBanNotice({ text }) {
   return (
     <div className="rounded-2xl bg-danger-tint text-danger-ink p-4 flex gap-3">
@@ -231,20 +274,31 @@ export function AgencyBlock({ r }) {
           <p className="text-footnote text-label-2">เบอร์ที่พิมพ์อยู่ในใบอนุญาตฉบับนี้</p>
           <div className="flex flex-wrap gap-2">
             {r.agency.phones.map((p) => (
-              <a key={p} href={`tel:${p.replace(/\D/g, "")}`} className="btn bg-safe-tint text-safe-ink tabular-nums">
+              <TrackedLink
+                key={p}
+                href={`tel:${p.replace(/\D/g, "")}`}
+                event="permit_phone_click"
+                params={{ permit: r.slug, country: r.country, license_no: r.agency.license }}
+                className="btn bg-safe-tint text-safe-ink tabular-nums"
+              >
                 <Phone size={18} aria-hidden="true" />
                 {p}
-              </a>
+              </TrackedLink>
             ))}
           </div>
         </div>
       ) : (
         <p className="text-footnote text-label-2">ใบอนุญาตฉบับนี้ไม่ได้พิมพ์เบอร์ของบริษัท ดูเบอร์ทางการได้ในรายชื่อบริษัทด้านล่าง</p>
       )}
-      <Link href={`/agencies?q=${encodeURIComponent(r.agency.search)}`} className="btn btn-tinted justify-start">
+      <TrackedLink
+        href={`/agencies?q=${encodeURIComponent(r.agency.search)}`}
+        event="permit_agency_check"
+        params={{ permit: r.slug, country: r.country, license_no: r.agency.license }}
+        className="btn btn-tinted justify-start"
+      >
         <BadgeCheck size={18} aria-hidden="true" />
         เช็กบริษัทนี้ในรายชื่อกรมการจัดหางาน
-      </Link>
+      </TrackedLink>
     </div>
   );
 }
