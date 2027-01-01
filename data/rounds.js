@@ -2553,7 +2553,7 @@ export const ROUNDS = [
     channel: "private",
     industry: "การบริการ",
     employer: "SUN CO., LTD.",
-    employerPlace: null,
+    employerPlace: "CAMCONIHONBASHI 7F, 2-16-9, NIHONBASHI, CHUOKU, TOKYO TO JAPAN AND OTHER WORKPLACES",
     receiver: "LIFE VISION COOPERATIVE",
     agency: {
       name: "ไทยกรุ๊ปกรีน",
@@ -3000,6 +3000,7 @@ export function checkEligibility(r, { sex, age }) {
 
   if (sex) {
     if (r.sex === "male" && sex === "female") no.push("ใบอนุญาตรับเฉพาะผู้ชาย");
+    else if (r.sex === "female" && sex === "male") no.push("ใบอนุญาตรับเฉพาะผู้หญิง");
     else if (r.sex == null) ask.push("ใบอนุญาตไม่ได้ระบุเพศ");
   }
 

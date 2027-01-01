@@ -20,6 +20,16 @@ assert.equal(t(IL,{sex:"male",age:""}).status,"fit");
 assert.deepEqual(t(RO,{sex:"female",age:""}),{status:"ask",reasons:["ใบอนุญาตไม่ได้ระบุเพศ"]});
 assert.deepEqual(t(RO,{sex:"male",age:"58"}),{status:"ask",reasons:["ใบอนุญาตไม่ได้ระบุเพศ","ใบอนุญาตไม่ได้ระบุเกณฑ์อายุ"]});
 assert.equal(t(LT,{sex:"female",age:"30"}).status,"no");
+// Single-sex permits rule out the other sex, in both directions.
+assert.ok(ROUNDS.some(r=>r.sex==="female") && ROUNDS.some(r=>r.sex==="male"));
+for (const r of ROUNDS) {
+  if (r.sex==="female") {
+    assert.deepEqual(t(r,{sex:"male",age:""}),{status:"no",reasons:["ใบอนุญาตรับเฉพาะผู้หญิง"]}, r.permit);
+    assert.notEqual(t(r,{sex:"female",age:""}).status,"no", r.permit);
+  }
+  if (r.sex==="male") assert.equal(t(r,{sex:"female",age:""}).status,"no", r.permit);
+  if (r.sex==="any") for (const s of ["male","female"]) assert.equal(t(r,{sex:s,age:""}).status,"fit", r.permit);
+}
 assert.deepEqual(t(LT,{sex:"male",age:"58"}),{status:"ask",reasons:["ใบอนุญาตไม่ได้ระบุเกณฑ์อายุ"]});
 for (const r of ROUNDS) {
   const next = new Date(r.windowEnd + "T00:00:00Z"); next.setUTCDate(next.getUTCDate()+1);
