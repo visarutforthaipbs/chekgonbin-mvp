@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteGraphic } from "@/components/brand/SiteArt";
 import { useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Lock, ImagePlus, Loader2, Trash2, Plus } from "lucide-react";
@@ -175,6 +176,9 @@ export default function ReportScamClient() {
   return (
     <div className="w-full flex flex-col items-center">
       <div className="w-full max-w-2xl px-4 md:px-6 pt-8 md:pt-14 pb-12 md:pb-20 flex flex-col gap-6">
+        <div className="card flex justify-center p-4">
+          <SiteGraphic name="report-scam" sizes="260px" className="w-[180px] md:w-[260px]" />
+        </div>
         <header className="flex flex-col gap-2">
           <h1 className="text-title1 md:text-large font-bold text-label tracking-tight">แจ้งเบาะแสมิจฉาชีพ</h1>
           <p className="text-body text-label-2">

@@ -4,6 +4,7 @@ import { COUNTRIES } from "@/data/countries";
 import { COUNTRIES as ROUND_COUNTRIES, activeRounds, headline, thaiDate } from "@/data/rounds";
 import { splitBaht } from "@/components/rounds/RoundParts";
 import Flag from "@/components/brand/Flag";
+import { SiteGraphic, SiteIcon, jobIcon } from "@/components/brand/SiteArt";
 
 const PILL =
   "inline-flex min-h-11 items-center gap-2 rounded-full border border-separator bg-surface px-3.5 text-callout font-medium text-label transition-colors hover:border-accent hover:bg-accent-tint hover:text-accent-ink active:bg-accent active:text-on-accent";
@@ -92,6 +93,7 @@ export default function HomeHero() {
           </div>
           {rounds.slice(0, 3).map((r) => (
             <Link key={r.slug} href={`/rounds/${r.slug}`} className="flex items-center gap-3 px-5 py-3 hover:bg-fill">
+              <SiteIcon name={jobIcon(r)} size={44} />
               <span className="flex-1 min-w-0 flex flex-col gap-0.5">
                 <span className="flex items-center gap-2 text-body font-bold text-label">
                   <Flag code={r.country} size={14} />
@@ -132,22 +134,23 @@ export default function HomeHero() {
       )}
 
       <section aria-labelledby="three-checks" className="inset-list">
-        <h2 id="three-checks" className="px-5 pt-4 pb-1 text-headline font-bold text-label !border-0">
+        <div className="flex justify-center px-5 pt-5">
+          <SiteGraphic name="home-check" sizes="300px" className="w-[260px] md:w-[300px]" />
+        </div>
+        <h2 id="three-checks" className="px-5 pt-3 pb-1 text-headline font-bold text-label !border-0">
           ก่อนโอนเงินให้ใคร เช็ก 3 อย่างนี้ก่อน
         </h2>
         {[
-          { n: "①", text: "บริษัทมีใบอนุญาตไหม", cta: "ค้นหาชื่อบริษัท", href: "#check" },
-          { n: "②", text: "งานนี้มีใบอนุญาตไหม", cta: "ดูงานมีใบอนุญาต", href: "/rounds" },
-          { n: "③", text: "โฆษณาแบบนี้ = หลอก", cta: "ดูสัญญาณเตือน", href: "#scam-signals" },
+          { icon: "check-company", text: "บริษัทมีใบอนุญาตไหม", cta: "ค้นหาชื่อบริษัท", href: "#check" },
+          { icon: "check-permit", text: "งานนี้มีใบอนุญาตไหม", cta: "ดูงานมีใบอนุญาต", href: "/rounds" },
+          { icon: "check-scam-ad", text: "โฆษณาแบบนี้ = หลอก", cta: "ดูสัญญาณเตือน", href: "#scam-signals" },
         ].map((row) => (
           <Link
-            key={row.n}
+            key={row.icon}
             href={row.href}
             className="flex min-h-14 items-center gap-3 px-5 text-body text-label hover:bg-fill"
           >
-            <span className="text-accent-ink font-bold tabular-nums" aria-hidden="true">
-              {row.n}
-            </span>
+            <SiteIcon name={row.icon} size={44} />
             <span className="flex-1 flex flex-col py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <span>{row.text}</span>
               <span className="inline-flex items-center gap-0.5 text-callout font-medium text-accent-ink whitespace-nowrap">

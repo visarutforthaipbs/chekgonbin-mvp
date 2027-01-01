@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { WOMEN, COUNTRIES } from "@/data/countries";
 import Flag from "@/components/brand/Flag";
+import { SiteGraphic } from "@/components/brand/SiteArt";
 
 import { HotlineCard, ShareRow } from "@/components/journey/Parts";
 
@@ -19,6 +20,9 @@ export default function WomenPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 md:px-6 pt-8 md:pt-14 pb-12 flex flex-col gap-8">
       <header className="flex flex-col gap-3">
+        <div className="card flex justify-center px-5 pt-5 overflow-hidden">
+          <SiteGraphic name="women-abroad" sizes="340px" className="w-[260px] md:w-[340px]" />
+        </div>
         <h1 className="text-title1 md:text-large font-bold text-label tracking-tight text-balance">{WOMEN.headline}</h1>
         <p className="text-body text-label-2">
           งานนวด สปา ร้านอาหาร และงานบริการ เป็นงานที่คนชวนไปทางแชตมากที่สุด — และเป็นงานที่คนกลับมาขอความช่วยเหลือมากที่สุด

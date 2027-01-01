@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { COUNTRIES } from "@/data/countries";
 import Flag from "@/components/brand/Flag";
+import { SiteGraphic } from "@/components/brand/SiteArt";
 
 import { HotlineCard, FundCard, ShareRow } from "@/components/journey/Parts";
 
@@ -26,6 +27,11 @@ export default function EmergencyPage() {
       </header>
 
       <HotlineCard title="โทรได้เลย" />
+
+      {/* below the numbers on purpose: calling comes first */}
+      <div className="card flex justify-center p-5">
+        <SiteGraphic name="emergency-help" sizes="340px" className="w-[260px] md:w-[340px]" />
+      </div>
 
       <FundCard />
 

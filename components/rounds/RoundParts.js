@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Flag from "@/components/brand/Flag";
+import { SiteIcon, jobIcon } from "@/components/brand/SiteArt";
 import { BadgeCheck, CalendarClock, FileText, Phone, ShieldAlert, ChevronRight } from "lucide-react";
 import { COUNTRIES, COST_LABEL, thaiDate, positionsLabel, headline } from "@/data/rounds";
 
@@ -134,16 +135,18 @@ export function RoundCard({ r, verdict }) {
         <span className="shrink-0 text-caption font-medium text-label-2 tabular-nums">จต.2 {r.permit}</span>
       </div>
 
-      <div className="flex items-start justify-between gap-2">
-        <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label text-balance">
-          <Link href={`/rounds/${r.slug}`} className="after:absolute after:inset-0 after:rounded-[inherit]">
-            {headline(r)}
-          </Link>
-        </h2>
+      <div className="flex items-start gap-3">
+        <SiteIcon name={jobIcon(r)} size={48} />
+        <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+          <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label text-balance">
+            <Link href={`/rounds/${r.slug}`} className="after:absolute after:inset-0 after:rounded-[inherit]">
+              {headline(r)}
+            </Link>
+          </h2>
+          <p className="text-title3 font-bold text-label tabular-nums">{bahtMain}</p>
+        </div>
         <ChevronRight size={20} className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
       </div>
-
-      <p className="text-title3 font-bold text-label tabular-nums">{bahtMain}</p>
 
       <p className="text-footnote text-label-2">
         <span className="whitespace-nowrap tabular-nums">{r.total.toLocaleString("th-TH")} อัตรา</span>

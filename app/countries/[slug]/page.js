@@ -6,6 +6,7 @@ import { ROUNDS, activeRounds, thaiDate } from "@/data/rounds";
 import { RoundCard } from "@/components/rounds/RoundParts";
 import { HotlineCard, FundCard, ShareRow, EmptyTab } from "@/components/journey/Parts";
 import Flag from "@/components/brand/Flag";
+import { SiteIcon } from "@/components/brand/SiteArt";
 import { WORKFORCE } from "@/data/workforce";
 
 
@@ -133,7 +134,7 @@ export default async function CountryPage({ params }) {
           {/* งานมีใบอนุญาตตอนนี้ — first, because it is what most visitors came for */}
           {rounds.length > 0 && (
             <section id="jobs" aria-labelledby="jobs-h" className="scroll-mt-32 flex flex-col gap-4">
-              <h2 id="jobs-h" className="text-title2 font-bold text-label tracking-tight">งานมีใบอนุญาตตอนนี้ ({rounds.length})</h2>
+              <h2 id="jobs-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="check-permit" size={40} /><span>งานมีใบอนุญาตตอนนี้ ({rounds.length})</span></h2>
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {first.map((r) => (
                   <li key={r.slug}>
@@ -169,7 +170,7 @@ export default async function CountryPage({ params }) {
 
           {/* ไปทางไหนได้บ้าง */}
           <section id="routes" aria-labelledby="routes-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="routes-h" className="text-title2 font-bold text-label tracking-tight">ไปทางไหนได้บ้าง</h2>
+            <h2 id="routes-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="step-routes" size={40} /><span>ไปทางไหนได้บ้าง</span></h2>
             <ul className="inset-list">
               {c.routes.map((r) => (
                 <li key={r} className="flex min-h-12 items-center px-5 text-body text-label">{r}</li>
@@ -185,7 +186,7 @@ export default async function CountryPage({ params }) {
 
           {/* เช็กก่อนจ่าย */}
           <section id="pay" aria-labelledby="pay-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="pay-h" className="text-title2 font-bold text-label tracking-tight">เช็กก่อนจ่าย</h2>
+            <h2 id="pay-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="step-pay" size={40} /><span>เช็กก่อนจ่าย</span></h2>
             <blockquote className="rounded-[16px] bg-surface-2 p-5 text-body text-label">
               ใบอนุญาตจัดหางานทุกฉบับพิมพ์ไว้ว่า “ห้ามเรียกหรือรับค่าบริการ ค่าใช้จ่าย หรือผลประโยชน์ใด ๆ จากคนหางาน”
               <span className="block mt-1 text-footnote text-label-2">ค่าเดินทางที่คนงานออกเอง (เช่น ตั๋วเครื่องบิน) เป็นคนละเรื่องกัน — ดูในใบอนุญาตแต่ละฉบับ</span>
@@ -213,7 +214,7 @@ export default async function CountryPage({ params }) {
 
           {/* ไปแล้วได้อะไร */}
           <section id="worth" aria-labelledby="worth-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="worth-h" className="text-title2 font-bold text-label tracking-tight">ไปแล้วได้อะไร</h2>
+            <h2 id="worth-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="step-gain" size={40} /><span>ไปแล้วได้อะไร</span></h2>
             <Workforce code={c.code} name={c.name} />
             {c.stat ? <Stat stat={c.stat} /> : null}
             {!c.stat && !WORKFORCE.byCountry[c.code] ? <EmptyTab what="ค่าจ้าง" /> : null}
@@ -221,13 +222,13 @@ export default async function CountryPage({ params }) {
 
           {/* เตรียมตัว */}
           <section id="prepare" aria-labelledby="prepare-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="prepare-h" className="text-title2 font-bold text-label tracking-tight">เตรียมตัว</h2>
+            <h2 id="prepare-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="step-prepare" size={40} /><span>เตรียมตัว</span></h2>
             <FundCard />
           </section>
 
           {/* มีปัญหาโทรใคร */}
           <section id="help" aria-labelledby="help-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="help-h" className="text-title2 font-bold text-label tracking-tight">มีปัญหาโทรใคร</h2>
+            <h2 id="help-h" className="flex items-center gap-3 text-title2 font-bold text-label tracking-tight"><SiteIcon name="step-help" size={40} /><span>มีปัญหาโทรใคร</span></h2>
             {c.abroad?.length ? <HotlineCard title={`โทรได้เลย (ใน${c.short || c.name})`} extra={c.abroad} /> : null}
             {c.emergencyLocal ? <p className="text-callout text-label-2">เหตุด่วนในพื้นที่: {c.emergencyLocal}</p> : null}
             {c.abroadNote ? <p className="text-callout text-label-2">{c.abroadNote}</p> : null}

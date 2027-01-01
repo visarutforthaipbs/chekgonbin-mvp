@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteGraphic } from "@/components/brand/SiteArt";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 import { activeRounds, checkEligibility, COUNTRIES, ROUNDS_UPDATED, thaiDate } from "@/data/rounds";
@@ -194,6 +195,12 @@ export default function RoundsClient() {
             </label>
           )}
         </div>
+
+        {shown.length === 0 && (
+          <div className="card flex justify-center p-6">
+            <SiteGraphic name="empty-state" sizes="160px" className="w-[160px]" />
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
           {shown.map(({ r, verdict }) => (
