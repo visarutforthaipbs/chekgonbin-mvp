@@ -3,7 +3,7 @@
 ## What This Is
 เช็คก่อนบิน (ChekGonBin) is a Thai civic safety tool for job seekers to verify recruitment agencies and assess scam risk before going abroad. It checks against the DOE (Department of Employment) whitelist/blacklist databases in real-time.
 
-Live at: checkgonbin.in.th
+Live at: https://thaimigrantwatch.org
 
 ---
 
