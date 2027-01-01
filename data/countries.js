@@ -157,12 +157,14 @@ export function getCountry(slug) {
 }
 
 // The 7 stages of the journey — one tab each, same order on every country page.
+// Order = order on the country page: what people need before paying comes first, statistics after.
+// ready: false = no content yet, so the page shows neither the tab nor the section.
 export const STAGES = [
-  { id: "worth", label: "ไปแล้วได้อะไร", phase: "ก่อนไป" },
   { id: "routes", label: "ไปทางไหนได้บ้าง", phase: "ก่อนไป" },
   { id: "pay", label: "เช็กก่อนจ่าย", phase: "ก่อนไป" },
+  { id: "worth", label: "ไปแล้วได้อะไร", phase: "ก่อนไป" },
   { id: "prepare", label: "เตรียมตัว", phase: "ก่อนไป" },
-  { id: "arrived", label: "ถึงแล้วต้องรู้", phase: "อยู่ที่นั่น" },
+  { id: "arrived", label: "ถึงแล้วต้องรู้", phase: "อยู่ที่นั่น", ready: false },
   { id: "help", label: "มีปัญหาโทรใคร", phase: "อยู่ที่นั่น" },
-  { id: "return", label: "กลับบ้าน", phase: "กลับบ้าน" },
+  { id: "return", label: "กลับบ้าน", phase: "กลับบ้าน", ready: false },
 ];

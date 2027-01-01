@@ -91,6 +91,7 @@ export default async function CountryPage({ params }) {
     .sort((a, b) => a.windowEnd.localeCompare(b.windowEnd));
   const first = rounds.length > 4 ? rounds.slice(0, 3) : rounds;
   const rest = rounds.slice(first.length);
+  const tabs = [...(rounds.length > 0 ? [{ id: "jobs", label: `งานตอนนี้ (${rounds.length})` }] : []), ...STAGES.filter((s) => s.ready !== false)];
   const shareTitle = `ไปทำงาน${c.name} ดูทั้งเส้นทางก่อนโอนเงิน — Thai Migrant Watch`;
 
   return (
@@ -113,7 +114,7 @@ export default async function CountryPage({ params }) {
         className="glass sticky top-14 md:top-16 z-30 border-b border-[var(--glass-edge)] mt-5"
       >
         <ul className="mx-auto max-w-5xl flex gap-1 overflow-x-auto pl-4 pr-12 md:px-6 py-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_82%,transparent)] md:[mask-image:none]">
-          {STAGES.map((s) => (
+          {tabs.map((s) => (
             <li key={s.id} className="shrink-0">
               <a
                 href={`#${s.id}`}
@@ -129,21 +130,36 @@ export default async function CountryPage({ params }) {
       <main className="mx-auto max-w-5xl px-4 md:px-6 py-8 md:py-12 grid gap-12 md:grid-cols-[1fr_minmax(0,672px)_1fr]">
         <div className="hidden md:block" aria-hidden="true" />
         <div className="flex flex-col gap-12">
-          {/* 1 ไปแล้วได้อะไร */}
-          <section id="worth" aria-labelledby="worth-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="worth-h" className="text-title2 font-bold text-label tracking-tight">ไปแล้วได้อะไร</h2>
-            <Workforce code={c.code} name={c.name} />
-            {c.stat ? <Stat stat={c.stat} /> : null}
-            {c.risk ? (
-              <div className="rounded-[16px] bg-danger-tint p-5 flex flex-col gap-1">
-                <p className="text-body font-medium text-danger-ink">{c.risk.text}</p>
-                <Source href={c.risk.source} />
-              </div>
-            ) : null}
-            {!c.stat && !c.risk && !WORKFORCE.byCountry[c.code] ? <EmptyTab what="ค่าจ้างและความเสี่ยง" /> : null}
-          </section>
+          {/* งานมีใบอนุญาตตอนนี้ — first, because it is what most visitors came for */}
+          {rounds.length > 0 && (
+            <section id="jobs" aria-labelledby="jobs-h" className="scroll-mt-32 flex flex-col gap-4">
+              <h2 id="jobs-h" className="text-title2 font-bold text-label tracking-tight">งานมีใบอนุญาตตอนนี้ ({rounds.length})</h2>
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {first.map((r) => (
+                  <li key={r.slug}>
+                    <RoundCard r={r} />
+                  </li>
+                ))}
+              </ul>
+              {rest.length > 0 && (
+                <details className="group">
+                  <summary className="btn btn-gray w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">ดูใบอนุญาตอีก {rest.length} ใบ</span>
+                    <span className="hidden group-open:inline">ย่อรายการ</span>
+                  </summary>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    {rest.map((r) => (
+                      <li key={r.slug}>
+                        <RoundCard r={r} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </section>
+          )}
 
-          {/* 2 ไปทางไหนได้บ้าง */}
+          {/* ไปทางไหนได้บ้าง */}
           <section id="routes" aria-labelledby="routes-h" className="scroll-mt-32 flex flex-col gap-4">
             <h2 id="routes-h" className="text-title2 font-bold text-label tracking-tight">ไปทางไหนได้บ้าง</h2>
             <ul className="inset-list">
@@ -151,33 +167,7 @@ export default async function CountryPage({ params }) {
                 <li key={r} className="flex min-h-12 items-center px-5 text-body text-label">{r}</li>
               ))}
             </ul>
-            {rounds.length > 0 ? (
-              <>
-                <h3 className="text-headline font-bold text-label">งานมีใบอนุญาตตอนนี้ ({rounds.length})</h3>
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {first.map((r) => (
-                    <li key={r.slug}>
-                      <RoundCard r={r} />
-                    </li>
-                  ))}
-                </ul>
-                {rest.length > 0 && (
-                  <details className="group">
-                    <summary className="btn btn-gray w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                      <span className="group-open:hidden">ดูใบอนุญาตอีก {rest.length} ใบ</span>
-                      <span className="hidden group-open:inline">ย่อรายการ</span>
-                    </summary>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                      {rest.map((r) => (
-                        <li key={r.slug}>
-                          <RoundCard r={r} />
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </>
-            ) : (
+            {rounds.length === 0 && (
               <p className="text-callout text-label-2">
                 ตอนนี้ไม่มีใบอนุญาตรับสมัครไป{c.name}ในรายการของเรา —{" "}
                 <Link href="/rounds" className="text-accent-ink underline underline-offset-2">ดูงานมีใบอนุญาตทั้งหมด</Link>
@@ -185,7 +175,7 @@ export default async function CountryPage({ params }) {
             )}
           </section>
 
-          {/* 3 เช็กก่อนจ่าย */}
+          {/* เช็กก่อนจ่าย */}
           <section id="pay" aria-labelledby="pay-h" className="scroll-mt-32 flex flex-col gap-4">
             <h2 id="pay-h" className="text-title2 font-bold text-label tracking-tight">เช็กก่อนจ่าย</h2>
             <blockquote className="rounded-[16px] bg-surface-2 p-5 text-body text-label">
@@ -213,19 +203,27 @@ export default async function CountryPage({ params }) {
             </Link>
           </section>
 
-          {/* 4 เตรียมตัว */}
+          {/* ไปแล้วได้อะไร */}
+          <section id="worth" aria-labelledby="worth-h" className="scroll-mt-32 flex flex-col gap-4">
+            <h2 id="worth-h" className="text-title2 font-bold text-label tracking-tight">ไปแล้วได้อะไร</h2>
+            <Workforce code={c.code} name={c.name} />
+            {c.stat ? <Stat stat={c.stat} /> : null}
+            {c.risk ? (
+              <div className="rounded-[16px] bg-danger-tint p-5 flex flex-col gap-1">
+                <p className="text-body font-medium text-danger-ink">{c.risk.text}</p>
+                <Source href={c.risk.source} />
+              </div>
+            ) : null}
+            {!c.stat && !c.risk && !WORKFORCE.byCountry[c.code] ? <EmptyTab what="ค่าจ้างและความเสี่ยง" /> : null}
+          </section>
+
+          {/* เตรียมตัว */}
           <section id="prepare" aria-labelledby="prepare-h" className="scroll-mt-32 flex flex-col gap-4">
             <h2 id="prepare-h" className="text-title2 font-bold text-label tracking-tight">เตรียมตัว</h2>
             <FundCard />
           </section>
 
-          {/* 5 ถึงแล้วต้องรู้ */}
-          <section id="arrived" aria-labelledby="arrived-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="arrived-h" className="text-title2 font-bold text-label tracking-tight">ถึงแล้วต้องรู้</h2>
-            <EmptyTab what="การทำงานและสิทธิที่นั่น" />
-          </section>
-
-          {/* 6 มีปัญหาโทรใคร */}
+          {/* มีปัญหาโทรใคร */}
           <section id="help" aria-labelledby="help-h" className="scroll-mt-32 flex flex-col gap-4">
             <h2 id="help-h" className="text-title2 font-bold text-label tracking-tight">มีปัญหาโทรใคร</h2>
             {c.abroad?.length ? <HotlineCard title={`โทรได้เลย (ใน${c.short || c.name})`} extra={c.abroad} /> : null}
@@ -235,12 +233,6 @@ export default async function CountryPage({ params }) {
             <p className="text-footnote text-label-2">
               เบอร์ทั้งหมดคัดจากเว็บไซต์สถานทูต/กงสุล และหน้า “สำนักงานแรงงานในต่างประเทศ” ของกระทรวงแรงงาน ณ {thaiDate(COUNTRIES_UPDATED)} — กดที่แต่ละเบอร์เพื่อโทร
             </p>
-          </section>
-
-          {/* 7 กลับบ้าน */}
-          <section id="return" aria-labelledby="return-h" className="scroll-mt-32 flex flex-col gap-4">
-            <h2 id="return-h" className="text-title2 font-bold text-label tracking-tight">กลับบ้าน</h2>
-            <EmptyTab what="การกลับบ้านและการเบิกกองทุนฯ" />
           </section>
 
           <Link href="/women" className="flex min-h-14 items-center justify-between gap-3 rounded-[16px] bg-surface-2 px-5 text-body text-label hover:bg-fill">
