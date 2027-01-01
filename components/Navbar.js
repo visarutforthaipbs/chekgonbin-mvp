@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/brand/Logo";
-import { Globe, Search, LifeBuoy, CalendarClock, Info } from "lucide-react";
+import { Globe, Search, PhoneCall, CalendarClock, Info } from "lucide-react";
 
 // Top-level sections. Same list drives the desktop bar and the mobile tab bar,
 // so navigation is never hidden behind a hamburger (HIG: tab bars stay visible).
@@ -11,7 +11,7 @@ const SECTIONS = [
   { href: "/", label: "ประเทศ", icon: Globe },
   { href: "/agencies", label: "เช็กบริษัท", icon: Search },
   { href: "/rounds", label: "งานมีใบอนุญาต", icon: CalendarClock },
-  { href: "/emergency", label: "ฉุกเฉิน", icon: LifeBuoy },
+  { href: "/emergency", label: "ฉุกเฉิน", icon: PhoneCall },
   { href: "/about", label: "เกี่ยวกับ", icon: Info },
 ];
 

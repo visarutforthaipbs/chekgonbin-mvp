@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, LifeBuoy } from "lucide-react";
+import { ChevronRight, PhoneCall } from "lucide-react";
 import { COUNTRIES } from "@/data/countries";
 import { COUNTRIES as ROUND_COUNTRIES, activeRounds, headline, thaiDate } from "@/data/rounds";
 import { splitBaht } from "@/components/rounds/RoundParts";
@@ -79,7 +79,7 @@ export default function HomeHero() {
         href="/emergency"
         className="btn btn-lg w-full bg-danger-fill text-white hover:opacity-90 focus-visible:outline-danger-fill"
       >
-        <LifeBuoy size={24} aria-hidden="true" />
+        <PhoneCall size={24} aria-hidden="true" />
         ฉันอยู่ต่างประเทศแล้ว มีปัญหา
       </Link>
 
