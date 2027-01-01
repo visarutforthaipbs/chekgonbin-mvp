@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           <div className="flex flex-col gap-1">
             <Logo kind="wordmark" animate="inview" className="h-14 w-auto" />
-            <p className="text-callout font-medium text-label mt-1">คนไทยต้องไม่ไปตายดาบหน้า</p>
+            <p className="text-callout font-medium text-label mt-1">คนไทยต้องไม่ตายเอาดาบหน้า</p>
             <p className="text-footnote text-label-2">
               เราไม่ใช่ช่องทางสมัคร และไม่รับเงิน ·{" "}
               <a

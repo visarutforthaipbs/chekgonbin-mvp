@@ -63,7 +63,7 @@ The scraper (`scripts/scraper.py`) runs daily via GitHub Actions to keep the age
 
 **Thai Migrant Watch**  
 Email: thaimigrantwatchs@gmail.com  
-Mission: คนไทยต้องไม่ไปตายดาบหน้า
+Mission: คนไทยต้องไม่ตายเอาดาบหน้า
 
 ---
 © 2026 เช็คก่อนบิน - ป้องกันมิจฉาชีพงานต่างประเทศ
