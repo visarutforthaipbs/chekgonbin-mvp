@@ -113,8 +113,9 @@ export default function RoundsClient() {
             value={country}
             onChange={(v) => {
               setCountry(v);
-              // keep the address in step, so a refresh or a shared link shows the same country
-              window.history.replaceState(null, "", v ? `/rounds?country=${v}` : "/rounds");
+              // Keep the address in step, so a refresh or a shared link shows the same country.
+              // Called on the prototype because Google Analytics wraps history.replaceState and would count a page view per tap.
+              History.prototype.replaceState.call(window.history, window.history.state, "", v ? `/rounds?country=${v}` : "/rounds");
               track("country", v || "all");
             }}
           />
