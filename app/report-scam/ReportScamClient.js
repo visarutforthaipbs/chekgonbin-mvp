@@ -158,7 +158,7 @@ export default function ReportScamClient() {
           </p>
           <p className="text-callout text-label">
             ถ้าเสียเงินไปแล้ว โทร <a href="tel:1694" className="font-bold text-accent-ink underline underline-offset-2">1694</a>{" "}
-            สายด่วนกระทรวงแรงงาน และแจ้งความที่สถานีตำรวจ
+            สายด่วนกรมการจัดหางาน และแจ้งความที่สถานีตำรวจ
           </p>
           <div className="flex flex-col sm:flex-row gap-2 mt-2 w-full sm:w-auto">
             <Link href="/" className="btn btn-prominent">

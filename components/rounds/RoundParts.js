@@ -138,14 +138,19 @@ export function RoundCard({ r, verdict }) {
       <div className="flex items-start gap-3">
         <SiteIcon name={jobIcon(r)} size={48} />
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-          <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label text-balance">
-            <Link href={`/rounds/${r.slug}`} className="after:absolute after:inset-0 after:rounded-[inherit]">
-              {headline(r)}
-            </Link>
-          </h2>
-          <p className="text-title3 font-bold text-label tabular-nums">{bahtMain}</p>
+          <div className="flex items-start justify-between gap-2">
+            <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label text-balance">
+              <Link href={`/rounds/${r.slug}`} className="after:absolute after:inset-0 after:rounded-[inherit]">
+                {headline(r)}
+              </Link>
+            </h2>
+            <ChevronRight size={20} className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
+          </div>
+          <p className="text-title3 font-bold text-label tabular-nums">
+            {bahtMain.replace(/บาท\/เดือน$/, "")}
+            {bahtMain.endsWith("บาท/เดือน") && <span className="whitespace-nowrap">บาท/เดือน</span>}
+          </p>
         </div>
-        <ChevronRight size={20} className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
       </div>
 
       <p className="text-footnote text-label-2">
