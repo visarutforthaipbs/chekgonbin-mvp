@@ -159,6 +159,14 @@ export default async function CountryPage({ params }) {
             </section>
           )}
 
+          {/* Known risk in this country: right under the jobs, before anything else */}
+          {c.risk ? (
+            <div className="rounded-[16px] bg-danger-tint p-5 flex flex-col gap-1">
+              <p className="text-body font-medium text-danger-ink">{c.risk.text}</p>
+              <Source href={c.risk.source} />
+            </div>
+          ) : null}
+
           {/* ไปทางไหนได้บ้าง */}
           <section id="routes" aria-labelledby="routes-h" className="scroll-mt-32 flex flex-col gap-4">
             <h2 id="routes-h" className="text-title2 font-bold text-label tracking-tight">ไปทางไหนได้บ้าง</h2>
@@ -208,13 +216,7 @@ export default async function CountryPage({ params }) {
             <h2 id="worth-h" className="text-title2 font-bold text-label tracking-tight">ไปแล้วได้อะไร</h2>
             <Workforce code={c.code} name={c.name} />
             {c.stat ? <Stat stat={c.stat} /> : null}
-            {c.risk ? (
-              <div className="rounded-[16px] bg-danger-tint p-5 flex flex-col gap-1">
-                <p className="text-body font-medium text-danger-ink">{c.risk.text}</p>
-                <Source href={c.risk.source} />
-              </div>
-            ) : null}
-            {!c.stat && !c.risk && !WORKFORCE.byCountry[c.code] ? <EmptyTab what="ค่าจ้างและความเสี่ยง" /> : null}
+            {!c.stat && !WORKFORCE.byCountry[c.code] ? <EmptyTab what="ค่าจ้าง" /> : null}
           </section>
 
           {/* เตรียมตัว */}
