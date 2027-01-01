@@ -19,6 +19,9 @@ function HomeFallback() {
   );
 }
 
+// The hero lists permits by end date, so refresh it hourly without a deploy.
+export const revalidate = 3600;
+
 export default function Page() {
   return (
     <>

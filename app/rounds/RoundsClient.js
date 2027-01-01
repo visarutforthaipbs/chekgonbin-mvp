@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 import { activeRounds, checkEligibility, COUNTRIES, ROUNDS_UPDATED, thaiDate } from "@/data/rounds";
 import { RoundCard } from "@/components/rounds/RoundParts";
@@ -45,10 +45,15 @@ function Segmented({ label, options, value, onChange, name, scroll = false }) {
   );
 }
 
+// ?country=SA preselects a country (links from the home page). Read on the client so the page stays static.
+const noSubscribe = () => () => {};
+const countryFromUrl = () => new URLSearchParams(window.location.search).get("country") || "";
+
 export default function RoundsClient() {
   const [sex, setSex] = useState("");
   const [age, setAge] = useState("");
-  const [country, setCountry] = useState("");
+  const [pickedCountry, setCountry] = useState(null);
+  const urlCountry = useSyncExternalStore(noSubscribe, countryFromUrl, () => "");
   const [sort, setSort] = useState("end");
   const [eligOpen, setEligOpen] = useState(false);
 
@@ -57,6 +62,9 @@ export default function RoundsClient() {
     const codes = [...new Set(rounds.map((r) => r.country))];
     return [{ value: "", label: "ทุกประเทศ" }, ...codes.map((c) => ({ value: c, label: COUNTRIES[c].name }))];
   }, [rounds]);
+
+  const wanted = pickedCountry ?? urlCountry;
+  const country = countryOptions.some((o) => o.value === wanted) ? wanted : "";
 
   const filtering = sex !== "" || age !== "";
   const results = useMemo(() => {
@@ -104,6 +112,8 @@ export default function RoundsClient() {
             value={country}
             onChange={(v) => {
               setCountry(v);
+              // keep the address in step, so a refresh or a shared link shows the same country
+              window.history.replaceState(null, "", v ? `/rounds?country=${v}` : "/rounds");
               track("country", v || "all");
             }}
           />

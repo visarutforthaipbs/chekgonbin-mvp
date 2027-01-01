@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Flag from "@/components/brand/Flag";
-import { BadgeCheck, CalendarClock, FileText, Phone, ShieldAlert, Users, Banknote, ChevronRight } from "lucide-react";
+import { BadgeCheck, CalendarClock, FileText, Phone, ShieldAlert, ChevronRight } from "lucide-react";
 import { COUNTRIES, COST_LABEL, thaiDate, positionsLabel, headline } from "@/data/rounds";
 
 const TONE = {
@@ -82,7 +82,8 @@ export function ageShort(r) {
 }
 
 /** "ประมาณ 29,226.48 บาท/เดือน (ตามที่ใบนี้แปลงไว้)" -> ["ประมาณ 29,226.48 บาท/เดือน", "(ตามที่ใบนี้แปลงไว้)"] */
-export function splitBaht(baht = "") {
+export function splitBaht(raw = "") {
+  const baht = raw.replace("บาทต่อเดือน", "บาท/เดือน"); // permits are stored with either wording
   const i = baht.indexOf("บาท/เดือน");
   if (i < 0) return [baht, ""];
   const cut = i + "บาท/เดือน".length;
@@ -98,96 +99,82 @@ export function Chip({ icon: Icon, children }) {
   );
 }
 
-/** Job-board card used in the /rounds grid and on country pages. */
+// Card summary of who pays, worst news for the worker first. Full wording and quotes are on the permit page.
+const COST_GROUPS = [
+  { who: ["worker"], label: "คนงานจ่ายเอง", tone: "text-danger-ink" },
+  { who: ["deduct"], label: "จัดให้แต่หักค่าใช้จ่าย", tone: "text-caution-ink" },
+  { who: ["partial"], label: "นายจ้างจัดให้บางส่วน", tone: "text-caution-ink" },
+  { who: ["in-pay"], label: "รวมในเงินเดือนแล้ว", tone: "text-caution-ink" },
+  { who: ["unclear", "employer-unclear"], label: "ใบไม่ได้บอกว่าใครจ่าย", tone: "text-caution-ink" },
+  { who: ["employer"], label: "นายจ้างจัดให้", tone: "text-safe-ink" },
+];
+
+export function costSummary(r) {
+  return COST_GROUPS.map((g) => ({
+    label: g.label,
+    tone: g.tone,
+    items: r.costs.filter((c) => g.who.includes(c.who)).map((c) => c.item.replace("ตั๋วเครื่องบินไป-กลับ", "ตั๋วไป-กลับ")),
+  })).filter((g) => g.items.length > 0);
+}
+
+/** Job-board card used in the /rounds grid and on country pages. The whole card opens the permit page. */
 export function RoundCard({ r, verdict }) {
   const c = COUNTRIES[r.country];
-  const pay = r.pay[0];
-  const [bahtMain, bahtNote] = splitBaht(pay.baht);
+  const [bahtMain] = splitBaht(r.pay[0].baht);
   return (
     <article
-      className="card h-full flex flex-col overflow-hidden transition-[border-color,box-shadow] hover:border-separator-strong hover:shadow-sm"
+      className="card relative h-full flex flex-col gap-2 p-4 transition-[border-color,box-shadow] hover:border-separator-strong hover:shadow-sm focus-within:border-accent"
       aria-labelledby={`round-${r.slug}`}
     >
-      <div className="p-4 md:p-5 flex flex-col gap-4 flex-1">
-        <div className="flex items-center justify-between gap-3">
-          <p className="inline-flex items-center gap-2 text-footnote font-bold text-label min-w-0">
-            <Flag code={r.country} size={20} className="shrink-0 rounded-[3px]" />
-            <span className="truncate">{c.name}</span>
-          </p>
-          <span className="shrink-0 text-caption font-medium text-label-2 tabular-nums">จต.2 {r.permit}</span>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label text-balance">
-            {headline(r)}
-          </h2>
-          {r.positions.length > 2 && <p className="text-footnote text-label-2">{positionsLabel(r)}</p>}
-          <p className="text-footnote text-label-2 truncate">
-            {r.agency.name} · <span className="tabular-nums">{r.agency.license}</span>
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          <Chip icon={Users}>
-            <span className="tabular-nums">{r.total.toLocaleString("th-TH")}</span> คน
-          </Chip>
-          <Chip>{sexShort(r)}</Chip>
-          <Chip>{ageShort(r)}</Chip>
-        </div>
-
-        <div className="rounded-xl bg-surface-2 px-3.5 py-3 flex flex-col gap-0.5">
-          <p className="inline-flex items-center gap-1.5 text-caption font-bold text-label-2">
-            <Banknote size={14} aria-hidden="true" />
-            ค่าจ้างตามใบอนุญาต
-          </p>
-          <p className="text-title3 font-bold text-label tabular-nums">{bahtMain}</p>
-          <p className="text-footnote text-label-2 tabular-nums">
-            {pay.main}
-            {bahtNote && <span> {bahtNote}</span>}
-          </p>
-        </div>
-
-        {verdict && verdict.status !== "fit" && (
-          <p
-            className={`rounded-lg px-3 py-2 text-footnote font-bold ${
-              verdict.status === "no" ? "bg-danger-tint text-danger-ink" : "bg-caution-tint text-caution-ink"
-            }`}
-          >
-            {verdict.status === "no" ? "ไม่ตรงเงื่อนไข: " : "ต้องถามบริษัทก่อน: "}
-            {verdict.reasons.join(" · ")}
-          </p>
-        )}
-        {verdict && verdict.status === "fit" && (
-          <p className="rounded-lg px-3 py-2 text-footnote font-bold bg-safe-tint text-safe-ink">ตรงเงื่อนไขที่ใบอนุญาตระบุ</p>
-        )}
-
-        <div className="flex flex-col gap-2">
-          <h3 className="text-caption font-bold text-label-2">ใครจ่ายอะไร (ตามใบอนุญาต)</h3>
-          <ul className="flex flex-col gap-1.5">
-            {r.costs.map((cost) => {
-              const label = COST_LABEL[cost.who];
-              return (
-                <li key={cost.item} className="flex items-start justify-between gap-3 text-footnote">
-                  <span className="text-label">{cost.item}</span>
-                  <span className={`shrink-0 max-w-[60%] text-right rounded-md px-2 py-0.5 font-bold ${TONE[label.tone]}`}>
-                    {label.text}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <WindowLine r={r} className="mt-auto pt-1" />
+      <div className="flex items-center justify-between gap-3">
+        <p className="inline-flex items-center gap-2 text-footnote font-bold text-label min-w-0">
+          <Flag code={r.country} size={16} />
+          <span className="truncate">{c.name}</span>
+        </p>
+        <span className="shrink-0 text-caption font-medium text-label-2 tabular-nums">จต.2 {r.permit}</span>
       </div>
 
-      <Link
-        href={`/rounds/${r.slug}`}
-        className="w-full min-h-11 px-4 md:px-5 flex items-center justify-between border-t border-separator text-callout font-bold text-accent-ink hover:bg-fill transition-colors"
-      >
-        ดูรายละเอียด เบอร์บริษัท และใบอนุญาต
-        <ChevronRight size={18} aria-hidden="true" />
-      </Link>
+      <div className="flex items-start justify-between gap-2">
+        <h2 id={`round-${r.slug}`} className="text-headline font-bold text-label text-balance">
+          <Link href={`/rounds/${r.slug}`} className="after:absolute after:inset-0 after:rounded-[inherit]">
+            {headline(r)}
+          </Link>
+        </h2>
+        <ChevronRight size={20} className="mt-0.5 shrink-0 text-accent-ink" aria-hidden="true" />
+      </div>
+
+      <p className="text-title3 font-bold text-label tabular-nums">{bahtMain}</p>
+
+      <p className="text-footnote text-label-2">
+        <span className="whitespace-nowrap tabular-nums">{r.total.toLocaleString("th-TH")} อัตรา</span>
+        {" · "}
+        <span className="whitespace-nowrap">{sexShort(r)}</span>
+        {" · "}
+        <span className="whitespace-nowrap">{ageShort(r)}</span>
+      </p>
+
+      <p className="text-footnote text-label">
+        {costSummary(r).map((g, i) => (
+          <span key={g.label}>
+            {i > 0 && " · "}
+            <span className={`font-bold whitespace-nowrap ${g.tone}`}>{g.label}</span> {g.items.join(", ")}
+          </span>
+        ))}
+      </p>
+
+      {verdict && (
+        <p
+          className={`rounded-lg px-3 py-2 text-footnote font-bold ${
+            verdict.status === "no" ? TONE.danger : verdict.status === "ask" ? TONE.caution : TONE.safe
+          }`}
+        >
+          {verdict.status === "fit"
+            ? "ตรงเงื่อนไขที่ใบอนุญาตระบุ"
+            : `${verdict.status === "no" ? "ไม่ตรงเงื่อนไข" : "ต้องถามบริษัทก่อน"}: ${verdict.reasons.join(" · ")}`}
+        </p>
+      )}
+
+      <WindowLine r={r} className="mt-auto" />
     </article>
   );
 }
