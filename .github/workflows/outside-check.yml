@@ -1,0 +1,39 @@
+name: Outside check
+
+# Runs away from the Mac that refreshes the data, so it still reports when that Mac is off.
+# It reads our own site only: DOE refuses cloud addresses. A failed run makes GitHub email the owner.
+on:
+  schedule:
+    - cron: "17 5 * * *" # 12:17 in Bangkok, after the 09:45 agency refresh
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pages open and agency data is fresh
+        env:
+          SITE: https://thaimigrantwatch.org
+          MAX_HOURS: "50" # two missed daily refreshes
+        run: |
+          fail=0
+          for p in / /agencies /rounds /emergency; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 "$SITE$p" || true)
+            echo "$p $code"
+            [ "$code" = 200 ] || { echo "::error::$p returned $code"; fail=1; }
+          done
+          body=$(curl -s --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 "$SITE/api/agencies?page=1" || true)
+          updated=$(echo "$body" | jq -r '.last_updated // empty' | cut -c1-19)
+          total=$(echo "$body" | jq -r '.total // 0')
+          if [ -z "$updated" ]; then
+            echo "::error::cannot read the agency list"; fail=1
+          else
+            hours=$(( ($(date -u +%s) - $(date -u -d "$updated" +%s)) / 3600 ))
+            echo "agencies: $total companies, $hours h old"
+            [ "$hours" -le "$MAX_HOURS" ] || { echo "::error::agency data is $hours h old. The Mac or its daily job may be down."; fail=1; }
+            [ "$total" -ge 100 ] || { echo "::error::only $total companies listed"; fail=1; }
+          fi
+          exit $fail

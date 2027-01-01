@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { trackEvent } from "@/utils/analytics";
 import ScamNotice from "@/components/ScamNotice";
 import AgencySuggestions from "@/components/AgencySuggestions";
+import DroppedAgencies from "@/components/DroppedAgencies";
 import { parsePhones } from "@/utils/phone";
 import {
   Search,
@@ -267,6 +268,7 @@ export default function AgenciesClient() {
   const [totalResults, setTotalResults] = useState(0);
   const [dbTotal, setDbTotal] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
+  const [dropped, setDropped] = useState([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -294,6 +296,7 @@ export default function AgenciesClient() {
         if (!mounted) return;
         setResults(json.data ?? []);
         setSuggestions(json.suggestions ?? []);
+        setDropped(json.dropped ?? []);
         const totalCount = json.total ?? 0;
         setTotalResults(totalCount);
         if (!debouncedQuery) setDbTotal(totalCount);
@@ -374,6 +377,8 @@ export default function AgenciesClient() {
             : `ทั้งหมด ${totalResults.toLocaleString("th-TH")} บริษัท`}
         </p>
 
+        {!loading && !failed && <DroppedAgencies agencies={dropped} checkedAt={lastUpdated} />}
+
         {loading ? (
           <div className="flex flex-col gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -389,7 +394,7 @@ export default function AgenciesClient() {
               ลองอีกครั้ง
             </button>
           </div>
-        ) : results.length === 0 ? (
+        ) : results.length === 0 && dropped.length > 0 ? null : results.length === 0 ? (
           <div className="card p-8 flex flex-col items-center text-center gap-3">
             <SearchX size={36} className="text-label-3" aria-hidden="true" />
             <p className="text-headline font-bold text-label">ไม่พบ “{debouncedQuery}” ในรายชื่อที่ได้รับอนุญาต</p>

@@ -2,6 +2,7 @@ import { createAdminClient } from "@/utils/supabase/admin";
 import { getClientIp, isRateLimited } from "@/utils/request";
 import { NextResponse } from "next/server";
 import { ilikeFilter } from "@/utils/agencyMatch";
+import { droppedBefore } from "@/utils/agencyListing";
 
 function normalizeText(text) {
   if (!text || typeof text !== "string") return "";
@@ -136,6 +137,7 @@ export async function POST(request) {
     // Whitelist check (Supabase agencies table)
     let inWhitelist = false;
     let expiredMatchOnly = false;
+    let droppedMatchOnly = false;
     if (agencyName) {
       try {
         const canonicalInput = canonicalizeCompanyName(agencyName);
@@ -152,11 +154,16 @@ export async function POST(request) {
           orFilters.push(ilikeFilter("name_en", `%${looseCorePattern}%`));
         }
 
-        const { data: wlMatches } = await supabase
-          .from("agencies")
-          .select("name_th, name_en, license_no, license_expiry")
-          .or(orFilters.join(","))
-          .limit(30);
+        const [{ data: wlMatches }, { data: stamps }] = await Promise.all([
+          supabase
+            .from("agencies")
+            .select("name_th, name_en, license_no, license_expiry, scraped_at")
+            .or(orFilters.join(","))
+            .limit(30),
+          supabase.from("agencies").select("scraped_at"),
+        ]);
+        const cutoff = droppedBefore((stamps ?? []).map((s) => s.scraped_at));
+        const isListed = (row) => !cutoff || Date.parse(row.scraped_at) >= Date.parse(cutoff);
 
         if (wlMatches && wlMatches.length > 0) {
           const matched = wlMatches.filter((row) => {
@@ -170,9 +177,11 @@ export async function POST(request) {
                   canonicalInput.includes(candidate))
             );
           });
-          // A name match only counts when the licence has not expired.
-          inWhitelist = matched.some((row) => !isExpired(row.license_expiry));
-          expiredMatchOnly = !inWhitelist && matched.length > 0;
+          // A name match only counts when DOE still lists the company and the licence has not expired.
+          const listed = matched.filter(isListed);
+          inWhitelist = listed.some((row) => !isExpired(row.license_expiry));
+          expiredMatchOnly = !inWhitelist && listed.length > 0;
+          droppedMatchOnly = matched.length > 0 && listed.length === 0;
         }
       } catch (err) {
         console.error("Whitelist lookup failed:", err.message);
@@ -185,6 +194,9 @@ export async function POST(request) {
     } else if (expiredMatchOnly) {
       score += 15;
       reasons.push("พบชื่อบริษัทในรายชื่อ แต่วันหมดอายุใบอนุญาตในข้อมูลของเราผ่านมาแล้ว โปรดตรวจสอบกับกรมการจัดหางาน โทร 1694 ก่อนตัดสินใจ");
+    } else if (droppedMatchOnly) {
+      score += 15;
+      reasons.push("ไม่พบบริษัทนี้ในรายชื่อล่าสุดของกรมการจัดหางาน ทั้งที่เคยมีชื่ออยู่ เราไม่ทราบสาเหตุ โทรถาม 1694 ก่อนจ่ายเงินหรือส่งเอกสาร");
     } else if (agencyName) {
       score += 15;
       reasons.push("ไม่พบชื่อบริษัทในรายชื่อผู้ได้รับอนุญาต (Whitelist) ที่เรามี");

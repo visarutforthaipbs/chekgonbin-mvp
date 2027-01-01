@@ -29,4 +29,16 @@ for (const r of ROUNDS) for (const s of similarOpen(r, open)) {
   assert.ok(!(r.sex === "male" && s.sex === "female") && !(r.sex === "female" && s.sex === "male"), r.slug);
 }
 assert.deepEqual(similarOpen(g("156-2569"), []), []);
+// Companies that left the DOE list.
+const { droppedBefore } = await load("../utils/agencyListing.js");
+const now = "2027-01-01T02:46:10+00:00";
+const list = (n, ...old) => [...Array(n).fill(now), ...old];
+const gone = "2026-12-23T02:45:31+00:00";
+const cut = droppedBefore(list(152, gone));
+assert.ok(cut && Date.parse(gone) < Date.parse(cut) && Date.parse(now) >= Date.parse(cut));
+assert.equal(droppedBefore(list(152, "2026-12-30T02:46:00+00:00")), null, "two missed refreshes are not enough");
+assert.ok(droppedBefore(list(152, "2026-12-29T02:47:00+00:00")), "three missed refreshes are");
+assert.equal(droppedBefore(list(122, ...Array(30).fill(gone))), null, "a lost page must drop nobody");
+assert.equal(droppedBefore(list(152)), null);
+assert.equal(droppedBefore([]), null);
 console.log("usage tests pass");

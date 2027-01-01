@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 import { NextResponse } from "next/server";
 import { ilikeFilter, suggestAgencies } from "@/utils/agencyMatch";
+import { droppedBefore } from "@/utils/agencyListing";
 
 function normalizeCompanySearch(text) {
   if (!text || typeof text !== "string") return "";
@@ -59,6 +60,13 @@ export async function GET(request) {
   const offset = (page - 1) * limit;
 
   const supabase = createAdminClient();
+  const { data: stamps, error: stampError } = await supabase
+    .from("agencies")
+    .select("scraped_at")
+    .order("scraped_at", { ascending: false, nullsFirst: false });
+  if (stampError) return NextResponse.json({ error: stampError.message }, { status: 500 });
+  const cutoff = droppedBefore(stamps.map((s) => s.scraped_at));
+
   let query = supabase
     .from("agencies")
     .select(`
@@ -71,6 +79,8 @@ export async function GET(request) {
     `, { count: "exact" })
     .order("name_th");
 
+  if (cutoff) query = query.gte("scraped_at", cutoff);
+
   if (!all) {
     query = query.range(offset, offset + limit - 1);
   }
@@ -79,18 +89,23 @@ export async function GET(request) {
     query = query.or(buildAgencySearchFilters(q));
   }
 
-  const [{ data, count, error }, { data: lastRow }] = await Promise.all([
+  // A search for a company that left the DOE list must say so, not just find nothing.
+  const [{ data, count, error }, { data: dropped }] = await Promise.all([
     query,
-    supabase.from("agencies").select("scraped_at").order("scraped_at", { ascending: false }).limit(1).single(),
+    q && cutoff
+      ? supabase.from("agencies").select("name_th, license_no, scraped_at").lt("scraped_at", cutoff).or(buildAgencySearchFilters(q))
+      : { data: [] },
   ]);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // Nothing matched: offer registered names with a close spelling. The reader compares and decides.
   let suggestions = [];
   if (q && count === 0) {
-    const { data: names } = await supabase.from("agencies").select("juristic_id, name_th, name_en, license_no, province, phone");
+    let listed = supabase.from("agencies").select("juristic_id, name_th, name_en, license_no, province, phone");
+    if (cutoff) listed = listed.gte("scraped_at", cutoff);
+    const { data: names } = await listed;
     suggestions = suggestAgencies(q, names ?? []);
   }
 
-  return NextResponse.json({ suggestions, data: data ?? [], total: count ?? 0, page, limit, last_updated: lastRow?.scraped_at ?? null });
+  return NextResponse.json({ suggestions, dropped: dropped ?? [], data: data ?? [], total: count ?? 0, page, limit, last_updated: stamps[0]?.scraped_at ?? null });
 }

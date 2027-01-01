@@ -7,6 +7,7 @@ import { trackEvent } from "@/utils/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import ScamNotice from "@/components/ScamNotice";
 import AgencySuggestions from "@/components/AgencySuggestions";
+import DroppedAgencies from "@/components/DroppedAgencies";
 import { parsePhones } from "@/utils/phone";
 import {
   Building2,
@@ -111,6 +112,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [dropped, setDropped] = useState([]);
   const [agencyTotal, setAgencyTotal] = useState(null);
   const [showAdvancedSignals, setShowAdvancedSignals] = useState(false);
   const [openDetail, setOpenDetail] = useState(null);
@@ -203,6 +205,7 @@ export default function Home() {
           const res = await response.json();
           setSuggestions((res.data || []).slice(0, 6));
           setRecoverySuggestions(res.suggestions || []);
+          setDropped(res.dropped || []);
           setActiveIndex(-1);
           setShowSuggestions(true);
         }
@@ -498,6 +501,7 @@ export default function Home() {
               {/* Not found → recovery, not a dead end */}
               {noWhitelistMatchYet && (
                 <div className="mt-1 flex flex-col gap-3">
+                  <DroppedAgencies agencies={dropped} checkedAt={lastUpdated} />
                   <AgencySuggestions
                     agencies={recoverySuggestions}
                     onPick={(a) => {
