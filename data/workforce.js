@@ -2,47 +2,47 @@
 // "ประมาณการแรงงานไทยที่คาดว่ายังทำงานอยู่ต่างประเทศ"). Do not hand-edit; re-run the script.
 // date = day the dashboard was scraped; rank = among all destination countries in that snapshot.
 export const WORKFORCE = {
-  "date": "2026-10-06",
-  "prevDate": "2026-09-01",
-  "total": 253746,
+  "date": "2026-12-31",
+  "prevDate": "2026-12-02",
+  "total": 262536,
   "countries": 139,
   "source": "https://datastudio.google.com/u/0/reporting/89607282-a4c6-4a0c-b6e9-a2934c16d885/page/p_rawnmuf5lc",
-  "snapshot": "snapshot_2026-10",
+  "snapshot": "snapshot_30-ธ-ค-2569",
   "byCountry": {
     "TW": {
-      "count": 94227,
-      "prev": 93142,
+      "count": 96572,
+      "prev": 96500,
       "rank": 1
     },
     "IL": {
-      "count": 54505,
-      "prev": 51552,
+      "count": 60982,
+      "prev": 59182,
       "rank": 2
     },
     "KR": {
-      "count": 30766,
-      "prev": 30668,
+      "count": 31196,
+      "prev": 31348,
       "rank": 3
     },
     "JP": {
-      "count": 22278,
-      "prev": 22171,
+      "count": 22234,
+      "prev": 22522,
       "rank": 4
     },
     "AE": {
-      "count": 1816,
-      "prev": 1762,
-      "rank": 13
+      "count": 1838,
+      "prev": 1845,
+      "rank": 12
     },
     "RO": {
-      "count": 21,
-      "prev": 21,
-      "rank": 81
+      "count": 24,
+      "prev": 22,
+      "rank": 80
     },
     "LT": {
       "count": 3,
       "prev": 3,
-      "rank": 116
+      "rank": 114
     }
   }
 };

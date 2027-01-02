@@ -17,6 +17,9 @@ DB = Path.home() / "Documents/Personal-Project/DOE-collector/doe_labour_monitori
 SOURCE = "https://datastudio.google.com/u/0/reporting/89607282-a4c6-4a0c-b6e9-a2934c16d885/page/p_rawnmuf5lc"
 # site country code -> the dashboard's own country name
 NAMES = {"TW": "ไต้หวัน", "IL": "อิสราเอล", "KR": "เกาหลีใต้", "JP": "ญี่ปุ่น", "AE": "ยูเออี", "RO": "โรมาเนีย", "LT": "ลิทัวเนีย"}
+# The dashboard switched to official country names in the 30 Dec 2569 snapshot; accept either form.
+ALIASES = {"IL": ["รัฐอิสราเอล"], "KR": ["สาธารณรัฐเกาหลี (เกาหลีใต้)"], "AE": ["สหรัฐอาหรับเอมิเรตส์"],
+           "LT": ["สาธารณรัฐลิทัวเนีย"]}
 MIN_TOTAL = 100_000  # a half-crawled snapshot (seen 2026-09) is smaller than this; skip it
 
 
@@ -28,6 +31,14 @@ def snapshots(con):
 
 def counts(con, sid):
     return dict(con.execute("SELECT country, worker_count FROM monthly_country_stats WHERE snapshot_id=?", (sid,)))
+
+
+def lookup(rows, code):
+    """Count for a site country under any known name; None if absent, error if two names match."""
+    hits = [n for n in [NAMES[code], *ALIASES.get(code, [])] if n in rows]
+    if len(hits) > 1:
+        raise SystemExit(f"{code}: several names in one snapshot: {hits}")
+    return rows[hits[0]] if hits else None
 
 
 def build(db):
@@ -44,10 +55,10 @@ def build(db):
     ranked = sorted(cur.values(), reverse=True)
     by = {}
     for code, name in NAMES.items():
-        if name not in cur:
+        n = lookup(cur, code)
+        if n is None:
             raise SystemExit(f"{sid}: '{name}' ({code}) not in snapshot — dashboard renamed it?")
-        n = cur[name]
-        by[code] = {"count": n, "prev": prev.get(name), "rank": ranked.index(n) + 1}
+        by[code] = {"count": n, "prev": lookup(prev, code), "rank": ranked.index(n) + 1}
     return {"date": date, "prevDate": prev_date, "total": total, "countries": len(cur), "source": SOURCE,
             "snapshot": sid, "byCountry": by}
 
